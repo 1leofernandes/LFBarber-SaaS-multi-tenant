@@ -1,0 +1,474 @@
+/* ============================================================
+   LIVO — Design System Global
+   Paleta oficial, tipografia e tokens de design
+   ============================================================ */
+
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+/* ── Satoshi — fonte primária do LIVO ───────────────────── */
+@font-face {
+  font-family: "Satoshi";
+  src: url("/fonts/Satoshi-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Satoshi";
+  src: url("/fonts/Satoshi-Medium.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Satoshi";
+  src: url("/fonts/Satoshi-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ── Dark mode via classe .dark ─────────────────────────── */
+@custom-variant dark (&:is(.dark *));
+
+/* ── Tokens oficiais do Livo (Tailwind 4 @theme) ────────── */
+@theme inline {
+  /* Fontes */
+  --font-sans: "Satoshi", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Instrument Serif", ui-serif, Georgia, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-heading: var(--font-sans);
+
+  /* ── Paleta de cores do Livo ─────────────────────────── */
+
+  /* Background — carvão (antes preto puro #050505) */
+  --color-background: #191919;
+  --color-foreground: #fafafa;
+
+  /* Superfícies — escala carvão (antes #0a0a0a → #242424) */
+  --color-surface-1: #212121;
+  --color-surface-2: #262626;
+  --color-surface-3: #303030;
+  --color-surface-4: #3a3a3a;
+
+  /* Bordas — 0.09 (antes 0.06) para manter separação sobre carvão */
+  --color-border: rgba(255, 255, 255, 0.09);
+  --color-border-strong: rgba(255, 255, 255, 0.12);
+
+  /* Texto — tertiary elevado (#83838d) p/ ~4.6:1 sobre #191919 (antes #52525b) */
+  --color-text-primary: #ffffff;
+  --color-text-secondary: #a1a1aa;
+  --color-text-tertiary: #83838d;
+  --color-text-disabled: #27272a;
+
+  /* ── Cores accent do Livo ────────────────────────────── */
+
+  /* Vermelho/Magenta — cor primária da marca */
+  --color-red: #ff2d55;
+  --color-red-hover: #ff4566;
+  --color-red-muted: rgba(255, 45, 85, 0.1);
+  --color-red-glow: rgba(255, 45, 85, 0.3);
+
+  /* Ciano — accent tecnológico */
+  --color-cyan: #00d4ff;
+  --color-cyan-hover: #33ddff;
+  --color-cyan-muted: rgba(0, 212, 255, 0.1);
+  --color-cyan-glow: rgba(0, 212, 255, 0.3);
+
+  /* Roxo — IA e premium */
+  --color-purple: #7c3aed;
+  --color-purple-hover: #8b5cf6;
+  --color-purple-muted: rgba(124, 58, 237, 0.1);
+
+  /* ── Cores funcionais ────────────────────────────────── */
+  --color-success: #00d4a0;
+  --color-success-muted: rgba(0, 212, 160, 0.1);
+  --color-warning: #ffb020;
+  --color-warning-muted: rgba(255, 176, 32, 0.1);
+  --color-error: #ff2d55;
+  --color-error-muted: rgba(255, 45, 85, 0.1);
+  --color-gold: #d4af37;
+  --color-gold-muted: rgba(212, 175, 55, 0.1);
+
+  /* ── Mapeamento shadcn/ui → cores do Livo ────────────── */
+  --color-card: var(--color-surface-1);
+  --color-card-foreground: var(--color-text-primary);
+  --color-popover: var(--color-surface-2);
+  --color-popover-foreground: var(--color-text-primary);
+  --color-primary: var(--color-red);
+  --color-primary-foreground: #ffffff;
+  --color-secondary: var(--color-surface-3);
+  --color-secondary-foreground: var(--color-text-secondary);
+  --color-muted: var(--color-surface-2);
+  --color-muted-foreground: var(--color-text-tertiary);
+  --color-accent: var(--color-surface-3);
+  --color-accent-foreground: var(--color-text-primary);
+  --color-destructive: var(--color-red);
+  --color-ring: var(--color-red);
+  --color-input: var(--color-border);
+
+  /* Sidebar */
+  --color-sidebar: var(--color-surface-1);
+  --color-sidebar-foreground: var(--color-text-primary);
+  --color-sidebar-primary: var(--color-red);
+  --color-sidebar-primary-foreground: #ffffff;
+  --color-sidebar-accent: var(--color-surface-2);
+  --color-sidebar-accent-foreground: var(--color-text-secondary);
+  --color-sidebar-border: var(--color-border);
+  --color-sidebar-ring: var(--color-red);
+
+  /* Charts */
+  --color-chart-1: var(--color-red);
+  --color-chart-2: var(--color-cyan);
+  --color-chart-3: var(--color-purple);
+  --color-chart-4: var(--color-success);
+  --color-chart-5: var(--color-warning);
+
+  /* Radius */
+  --radius: 0.75rem;
+
+  /* Animação padrão do Livo */
+  --ease-livo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   LIVO — CSS Custom Properties (fora do @theme)
+   Usadas em style={} inline nos componentes novos.
+   Dark é o padrão. Light faz override via [data-theme="light"].
+   ═══════════════════════════════════════════════════════════ */
+
+:root {
+  /* Backgrounds — todos via token (antes --bg-base/sidebar/input eram hex fixo) */
+  --bg-base: var(--color-background);
+  --bg-card: var(--color-surface-1);
+  --bg-card-elevated: var(--color-surface-2);
+  --bg-sidebar: var(--color-surface-1);
+  --bg-input: var(--color-surface-2);
+
+  /* Borders — bridge to @theme token */
+  --border: var(--color-border);
+  --border-focus: #ff2d55;
+
+  /* Text — bridge to @theme tokens */
+  --text-primary: var(--color-text-primary);
+  --text-secondary: var(--color-text-secondary);
+  --text-tertiary: var(--color-text-tertiary);
+  --text-inverse: var(--color-background);
+
+  /* Brand variants — --color-primary and --color-gold live in @theme inline */
+  --color-primary-hover: #ff4566;
+  --color-primary-10: rgba(255, 45, 85, 0.1);
+  --color-primary-20: rgba(255, 45, 85, 0.2);
+
+  /* Status — bridge to @theme functional tokens */
+  --status-green: var(--color-success);
+  --status-yellow: var(--color-warning);
+  --status-gray: #52525b;
+  --status-red: var(--color-error);
+
+  /* Shadows */
+  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.6), 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-modal: 0 20px 60px rgba(0, 0, 0, 0.8);
+
+  /* Radius */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+
+  /* Z-index scale */
+  --z-overlay: 30;
+  --z-header: 40;
+  --z-modal: 50;
+
+  /* Misc */
+  --transition: 150ms ease;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   LIVO-032-A — Paleta do SITE INSTITUCIONAL (livobarber.com.br)
+   Extraída via análise de pixel dos arquivos de logo reais.
+   Uso EXCLUSIVO em src/components/landing/**, src/app/page.tsx,
+   src/app/produto/**, src/app/planos/**. NÃO usar no dashboard
+   (telas logadas) — essas continuam na paleta vermelho/carvão
+   definida no @theme acima.
+   Regra: preto é o peso visual dominante; dourado é acento
+   (CTAs, ícones, títulos-chave, bordas finas) — nunca preencher
+   blocos grandes de dourado sólido.
+   ═══════════════════════════════════════════════════════════ */
+:root {
+  --livo-black: #000000; /* fundo dominante, preto puro */
+  --livo-gold-bright: #d6c099; /* destaque — títulos-chave, ícones em hover, brilhos */
+  --livo-gold-solid: #8a6425; /* dourado sólido — bordas, ícones default, CTAs secundários */
+  --livo-gold-shadow: #553e20; /* sombra/profundidade — usar com moderação */
+  --livo-cream: #f5edd9; /* off-white quente — texto principal sobre preto */
+}
+
+/* ── Light theme override ────────────────────────────────── */
+[data-theme="light"] {
+  /* Backgrounds — --bg-card/elevated now propagate via var() chain */
+  --bg-base: #f4f4f5;
+  --bg-sidebar: #ffffff;
+  --bg-input: #f4f4f5;
+
+  /* Borders — --border now propagates via var() chain */
+  --border-focus: #ff2d55;
+
+  /* Text — --text-* now propagate via var() chain */
+  --text-inverse: #ffffff;
+
+  /* Brand — vermelho levemente mais escuro para contraste no claro */
+  --color-primary: #e0263d;
+  --color-primary-hover: #c8102e;
+  --color-primary-10: rgba(224, 38, 61, 0.08);
+  --color-primary-20: rgba(224, 38, 61, 0.15);
+  --color-gold: #a07a1e;
+
+  /* Status — semantic overrides for light legibility */
+  --status-green: #1a7f37;
+  --status-yellow: #9a6700;
+  --status-gray: #71717a;
+  --status-red: #e0263d;
+
+  /* Shadows — mais suaves no claro */
+  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-modal: 0 20px 60px rgba(0, 0, 0, 0.15);
+
+  /* @theme overrides — drive --bg-card, --bg-card-elevated, --border, --text-* via var() chains */
+  --color-background: #f4f4f5;
+  --color-foreground: #09090b;
+  --color-surface-1: #ffffff;
+  --color-surface-2: #f4f4f5;
+  --color-surface-3: #e4e4e7;
+  --color-surface-4: #d4d4d8;
+  --color-border: #e4e4e7;
+  --color-border-strong: #d4d4d8;
+  --color-text-primary: #09090b;
+  --color-text-secondary: #52525b;
+  --color-text-tertiary: #a1a1aa;
+}
+
+/* ── Dark re-assertion ───────────────────────────────────────
+   Reaplica a escala dark em subárvores marcadas com data-theme="dark"
+   (páginas públicas/auth/legal/onboarding — dark-locked). Sem isto, se o
+   <html> estiver em data-theme="light" (owner que alternou no dashboard e
+   navegou p/ uma dessas telas via client-side), as variáveis de light
+   vazariam por herança. Espelha exatamente o conjunto do bloco light,
+   porém com os valores dark. ═══════════════════════════════════════════ */
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg-base: var(--color-background);
+  --bg-sidebar: var(--color-surface-1);
+  --bg-input: var(--color-surface-2);
+  --border-focus: #ff2d55;
+  --text-inverse: var(--color-background);
+
+  --color-primary: var(--color-red);
+  --color-primary-hover: #ff4566;
+  --color-primary-10: rgba(255, 45, 85, 0.1);
+  --color-primary-20: rgba(255, 45, 85, 0.2);
+  --color-gold: #d4af37;
+
+  --status-green: var(--color-success);
+  --status-yellow: var(--color-warning);
+  --status-gray: #52525b;
+  --status-red: var(--color-error);
+
+  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.6), 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-modal: 0 20px 60px rgba(0, 0, 0, 0.8);
+
+  --color-background: #191919;
+  --color-foreground: #fafafa;
+  --color-surface-1: #212121;
+  --color-surface-2: #262626;
+  --color-surface-3: #303030;
+  --color-surface-4: #3a3a3a;
+  --color-border: rgba(255, 255, 255, 0.09);
+  --color-border-strong: rgba(255, 255, 255, 0.12);
+  --color-text-primary: #ffffff;
+  --color-text-secondary: #a1a1aa;
+  --color-text-tertiary: #83838d;
+}
+
+/* ── Reset e base global ────────────────────────────────── */
+* {
+  border-color: var(--color-border);
+}
+
+html {
+  color-scheme: dark;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+}
+
+body {
+  background-color: var(--color-background);
+  color: var(--color-text-primary);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+
+/* ── Scrollbar customizada ──────────────────────────────── */
+::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+::-webkit-scrollbar-track {
+  background: var(--color-background);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-surface-4);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-red);
+}
+
+/* ── Seleção de texto ────────────────────────────────────── */
+::selection {
+  background: var(--color-red-muted);
+  color: var(--color-text-primary);
+}
+
+/* ── Focus ring ─────────────────────────────────────────── */
+:focus-visible {
+  outline: 2px solid var(--color-red);
+  outline-offset: 2px;
+}
+
+/* ======= DIA 10 — Animações ======= */
+@keyframes slideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+/* Transições suaves em links e botões */
+a,
+button {
+  transition-property:
+    color, background-color, border-color, opacity, transform, box-shadow;
+  transition-duration: 150ms;
+  transition-timing-function: ease;
+}
+.livo-input {
+  width: 100%;
+  padding: 10px 16px;
+  background-color: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  color: var(--text-primary);
+  font-size: 14px;
+  outline: none;
+  transition: border-color var(--transition);
+}
+
+.livo-input:focus {
+  border-color: var(--border-focus);
+}
+
+.livo-input--error {
+  border-color: var(--status-red);
+}
+
+.livo-input::placeholder {
+  color: var(--text-tertiary);
+}
+
+.livo-input:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.date-picker-col {
+  scrollbar-width: thin;
+  scrollbar-color: #2a2a33 transparent;
+}
+.date-picker-col::-webkit-scrollbar {
+  width: 6px;
+}
+.date-picker-col::-webkit-scrollbar-track {
+  background: transparent;
+}
+.date-picker-col::-webkit-scrollbar-thumb {
+  background-color: #2a2a33;
+  border-radius: 3px;
+}
+
+.settings-acessos-link {
+  border: 1px solid var(--border);
+}
+
+.modal-close-btn {
+  color: var(--text-tertiary);
+  font-size: 20px;
+  line-height: 1;
+  transition: color var(--transition);
+}
+.modal-close-btn:hover {
+  color: var(--text-primary);
+}
+.settings-acessos-link:hover {
+  border-color: var(--color-primary);
+}
+
+.nav-link {
+  color: var(--text-secondary);
+}
+
+.nav-link:hover {
+  color: var(--text-primary);
+  background-color: rgba(255, 255, 255, 0.04);
+}
+
+[data-theme="light"] .nav-link:hover {
+  background-color: rgba(0, 0, 0, 0.04);
+}
+
+/* Selo Asaas — dark é padrão, light via data-theme ou .light */
+.selo-asaas-dark  { display: inline-block; }
+.selo-asaas-light { display: none; }
+
+[data-theme="light"] .selo-asaas-dark  { display: none; }
+[data-theme="light"] .selo-asaas-light { display: inline-block; }
+
+.light .selo-asaas-dark  { display: none; }
+.light .selo-asaas-light { display: inline-block; }
