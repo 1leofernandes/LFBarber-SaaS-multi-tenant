@@ -2,7 +2,7 @@ import { requireRole } from "@/lib/permissions";
 import { getCombosData } from "./actions";
 import { CombosClient } from "./combos-client";
 
-export const metadata = { title: "Combos — LIVO" };
+export const metadata = { title: "Combos â€” LIVO" };
 
 export default async function CombosPage() {
   await requireRole(["admin"]);

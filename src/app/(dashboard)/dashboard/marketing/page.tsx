@@ -7,14 +7,14 @@ import { getAniversariantes, getClientesSumidos } from "./actions";
 import { MarketingClient } from "./marketing-client";
 
 export const metadata = {
-  title: "Marketing & Retenção | LIVO",
+  title: "Marketing & RetenÃ§Ã£o | LIVO",
 };
 
 export default async function MarketingPage() {
-  // RBAC: barbers também podem ver (com escopo restrito, tratado nas actions)
+  // RBAC: barbers tambÃ©m podem ver (com escopo restrito, tratado nas actions)
   const membership = await requireRole(["admin", "barber"]);
 
-  // Gate de módulo (navegação): START ? upsell.
+  // Gate de mÃ³dulo (navegaÃ§Ã£o): START â†’ upsell.
   if (!(await hasModuleAccess(membership.barbershopId, "marketing"))) {
     redirect("/dashboard/assinar");
   }
@@ -27,7 +27,7 @@ export default async function MarketingPage() {
 
   const nomeBarberaria = barbershop?.name ?? "nossa barbearia";
 
-  // SSR: carrega dados iniciais em paralelo para não dobrar o tempo de resposta
+  // SSR: carrega dados iniciais em paralelo para nÃ£o dobrar o tempo de resposta
   const [sumidosIniciais, aniversariantesIniciais] = await Promise.all([
     getClientesSumidos(30),
     getAniversariantes(),

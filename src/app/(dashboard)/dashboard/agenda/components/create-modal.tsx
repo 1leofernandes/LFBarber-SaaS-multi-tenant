@@ -105,7 +105,7 @@ export function ServiceChips({
     onChange(selected.includes(id) ? selected.filter((x) => x !== id) : [...selected, id]);
   }
 
-  // Filtro client-side em memória (serviços são poucas dezenas; sem rede).
+  // Filtro client-side em memÃ³ria (serviÃ§os sÃ£o poucas dezenas; sem rede).
   const normalized = query.trim().toLowerCase();
   const visibleServices = normalized
     ? services.filter((s) => s.name.toLowerCase().includes(normalized))
@@ -118,14 +118,14 @@ export function ServiceChips({
           type="text"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Buscar serviço…"
+          placeholder="Buscar serviÃ§oâ€¦"
           className="livo-input w-full text-sm"
         />
       )}
       <div className="flex flex-wrap gap-1.5">
         {visibleServices.length === 0 && (
           <p className="text-xs" style={{ color: "var(--text-tertiary)" }}>
-            Nenhum serviço encontrado.
+            Nenhum serviÃ§o encontrado.
           </p>
         )}
         {visibleServices.map((s) => {
@@ -196,10 +196,10 @@ export function CreateModal({
     clientPhone: string;
     notes: string;
   }) => void;
-  // Caminho alternativo por toque simples: bloquear o horário do slot sem
+  // Caminho alternativo por toque simples: bloquear o horÃ¡rio do slot sem
   // depender do gesto de arrasto (mouse-only). Recebe o profissional e o
-  // minuto atuais do modal (respeita edições do usuário). Opcional: só a
-  // visão de dia oferece este caminho hoje.
+  // minuto atuais do modal (respeita ediÃ§Ãµes do usuÃ¡rio). Opcional: sÃ³ a
+  // visÃ£o de dia oferece este caminho hoje.
   onBlockTime?: (professionalId: string, startMin: number) => void;
 }) {
   const [profId, setProfId] = useState(initialProfId);
@@ -242,7 +242,7 @@ export function CreateModal({
           className="w-6 h-6 flex items-center justify-center rounded text-xs transition-colors"
           style={{ color: "var(--text-tertiary)" }}
         >
-          ?
+          âœ•
         </button>
       </div>
 
@@ -264,7 +264,7 @@ export function CreateModal({
 
         <Input
           id="create-time"
-          label="Horário"
+          label="HorÃ¡rio"
           type="time"
           value={time}
           onChange={(e) => setTime(e.target.value)}
@@ -276,7 +276,7 @@ export function CreateModal({
             className="text-xs font-medium uppercase tracking-wide mb-1.5"
             style={{ color: "var(--text-tertiary)" }}
           >
-            Serviços{" "}
+            ServiÃ§os{" "}
             {selectedServiceIds.length === 0 && (
               <span style={{ color: "var(--status-red)" }}>*</span>
             )}
@@ -289,8 +289,8 @@ export function CreateModal({
           {totalDuration > 0 && (
             <p className="text-xs mt-1.5" style={{ color: "var(--text-secondary)" }}>
               {totalDuration} min
-              {endTimeStr && ` · término ${endTimeStr}`}
-              {totalPrice > 0 && ` · ${formatCurrency(totalPrice)}`}
+              {endTimeStr && ` Â· tÃ©rmino ${endTimeStr}`}
+              {totalPrice > 0 && ` Â· ${formatCurrency(totalPrice)}`}
             </p>
           )}
         </div>
@@ -301,12 +301,12 @@ export function CreateModal({
             label="Cliente (nome ou telefone)"
             value={cs.query}
             onChange={(e) => cs.handleInput(e.target.value)}
-            placeholder="Buscar cadastrado…"
+            placeholder="Buscar cadastradoâ€¦"
             required
           />
           {cs.isSearching && (
             <p className="text-xs mt-1" style={{ color: "var(--text-tertiary)" }}>
-              Buscando…
+              Buscandoâ€¦
             </p>
           )}
           {cs.showDropdown && (
@@ -394,7 +394,7 @@ export function CreateModal({
             className="block text-xs font-medium uppercase tracking-wide mb-1.5"
             style={{ color: "var(--text-tertiary)" }}
           >
-            Observações
+            ObservaÃ§Ãµes
           </label>
           <textarea
             id="create-notes"
@@ -402,13 +402,13 @@ export function CreateModal({
             onChange={(e) => setNotes(e.target.value)}
             rows={2}
             className="livo-input w-full resize-none"
-            placeholder="Opcional…"
+            placeholder="Opcionalâ€¦"
           />
         </div>
       </div>
 
       {/* Alternativa por toque simples (funciona em touch, sem arrastar):
-          bloquear este horário. Reusa o mesmo fluxo do arrasto. */}
+          bloquear este horÃ¡rio. Reusa o mesmo fluxo do arrasto. */}
       {onBlockTime && (
         <button
           type="button"
@@ -416,7 +416,7 @@ export function CreateModal({
           className="w-full mt-3 rounded-lg py-2 text-sm font-medium transition-colors"
           style={{ border: "1px solid var(--border)", color: "var(--text-secondary)" }}
         >
-          Bloquear este horário
+          Bloquear este horÃ¡rio
         </button>
       )}
 
@@ -440,7 +440,7 @@ export function CreateModal({
           className="flex-1 rounded-lg py-2 text-sm font-semibold text-white transition-colors disabled:opacity-50"
           style={{ backgroundColor: "var(--color-primary)" }}
         >
-          {isPending ? "Agendando…" : "Agendar"}
+          {isPending ? "Agendandoâ€¦" : "Agendar"}
         </button>
       </div>
     </Popover>

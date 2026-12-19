@@ -1,10 +1,10 @@
-// Programa Embaixadores (A5) — geração preguiçosa (lazy) do código de indicação
-// e leitura dos dados de indicação da barbearia.
+// Programa Embaixadores (A5) â€” geraÃ§Ã£o preguiÃ§osa (lazy) do cÃ³digo de indicaÃ§Ã£o
+// e leitura dos dados de indicaÃ§Ã£o da barbearia.
 //
-// SERVER-ONLY: toca o banco (Prisma) e RBAC. NÃO pode viver em src/lib/referral.ts
-// porque aquele módulo é importado por componentes "use client" (register/
-// onboarding, da A4) — trazer o PrismaClient para lá vazaria o banco no bundle
-// do client. Por isso a geração fica isolada aqui, atrás de "server-only".
+// SERVER-ONLY: toca o banco (Prisma) e RBAC. NÃƒO pode viver em src/lib/referral.ts
+// porque aquele mÃ³dulo Ã© importado por componentes "use client" (register/
+// onboarding, da A4) â€” trazer o PrismaClient para lÃ¡ vazaria o banco no bundle
+// do client. Por isso a geraÃ§Ã£o fica isolada aqui, atrÃ¡s de "server-only".
 import "server-only";
 
 import { randomInt } from "node:crypto";
@@ -13,17 +13,17 @@ import { db } from "@/lib/db";
 import { log } from "@/lib/logger";
 import { requireRole } from "@/lib/permissions";
 
-// Base pública do app (onde vive /register). Mesmo padrão de src/lib/email.ts.
+// Base pÃºblica do app (onde vive /register). Mesmo padrÃ£o de src/lib/email.ts.
 const REFERRAL_BASE_URL =
   process.env.NEXTAUTH_URL ?? "https://livobarber.com.br";
 
-// Alfabeto sem caracteres ambíguos (sem I, L, O, 0, 1) — mesma preocupação já
-// registrada na lição do projeto sobre ids cuid ambíguos. 31 símbolos.
+// Alfabeto sem caracteres ambÃ­guos (sem I, L, O, 0, 1) â€” mesma preocupaÃ§Ã£o jÃ¡
+// registrada na liÃ§Ã£o do projeto sobre ids cuid ambÃ­guos. 31 sÃ­mbolos.
 const REFERRAL_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
-const REFERRAL_CODE_LENGTH = 8; // 31^8 ˜ 8.5e11 combinações — colisão desprezível
+const REFERRAL_CODE_LENGTH = 8; // 31^8 Ëœ 8.5e11 combinaÃ§Ãµes â€” colisÃ£o desprezÃ­vel
 const MAX_GENERATION_ATTEMPTS = 5;
 
-// Sorteio uniforme (randomInt evita viés de módulo) sobre o alfabeto seguro.
+// Sorteio uniforme (randomInt evita viÃ©s de mÃ³dulo) sobre o alfabeto seguro.
 function generateReferralCode(): string {
   let code = "";
   for (let i = 0; i < REFERRAL_CODE_LENGTH; i++) {
@@ -32,10 +32,10 @@ function generateReferralCode(): string {
   return code;
 }
 
-// Idempotente: se a barbearia já tem referralCode, apenas retorna. Caso null,
-// gera um código único (checa colisão via findUnique antes de gravar; @unique +
-// tratamento de P2002 como rede de segurança para corridas). Nunca gera dois
-// códigos para a mesma conta.
+// Idempotente: se a barbearia jÃ¡ tem referralCode, apenas retorna. Caso null,
+// gera um cÃ³digo Ãºnico (checa colisÃ£o via findUnique antes de gravar; @unique +
+// tratamento de P2002 como rede de seguranÃ§a para corridas). Nunca gera dois
+// cÃ³digos para a mesma conta.
 export async function getOrCreateReferralCode(
   barbershopId: string,
 ): Promise<string> {
@@ -52,7 +52,7 @@ export async function getOrCreateReferralCode(
       where: { referralCode: candidate },
       select: { id: true },
     });
-    if (clash) continue; // pré-checagem: código já existe, tenta outro
+    if (clash) continue; // prÃ©-checagem: cÃ³digo jÃ¡ existe, tenta outro
 
     try {
       const updated = await db.barbershop.update({
@@ -62,9 +62,9 @@ export async function getOrCreateReferralCode(
       });
       return updated.referralCode as string;
     } catch (err) {
-      // P2002: corrida entre a pré-checagem e o update (outro request gravou
-      // o mesmo código, ou esta conta ganhou um código concorrente). Relê a
-      // conta: se já tem código, devolve; senão tenta outro candidato.
+      // P2002: corrida entre a prÃ©-checagem e o update (outro request gravou
+      // o mesmo cÃ³digo, ou esta conta ganhou um cÃ³digo concorrente). RelÃª a
+      // conta: se jÃ¡ tem cÃ³digo, devolve; senÃ£o tenta outro candidato.
       if (
         err instanceof Prisma.PrismaClientKnownRequestError &&
         err.code === "P2002"
@@ -82,7 +82,7 @@ export async function getOrCreateReferralCode(
 
   log.error("nao foi possivel gerar referralCode unico", { barbershopId });
   throw new Error(
-    "Não foi possível gerar o código de indicação. Tente novamente.",
+    "NÃ£o foi possÃ­vel gerar o cÃ³digo de indicaÃ§Ã£o. Tente novamente.",
   );
 }
 
@@ -93,8 +93,8 @@ export type ReferralData = {
   freeMonthCredits: number;
 };
 
-// Leitura escopada por membership (owner). Gera o código na primeira vez que
-// for necessário (lazy) e monta o link público de indicação.
+// Leitura escopada por membership (owner). Gera o cÃ³digo na primeira vez que
+// for necessÃ¡rio (lazy) e monta o link pÃºblico de indicaÃ§Ã£o.
 export async function getReferralData(): Promise<ReferralData> {
   const membership = await requireRole("admin");
   const barbershopId = membership.barbershopId;

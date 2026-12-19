@@ -26,24 +26,24 @@ export type ComboFormData = {
 // Quantidade do item de combo: inteiro >= 1. Lanca erro se invalido.
 function normalizeComboQuantity(raw: number | undefined): number {
   const value = raw === undefined ? 1 : raw;
-  if (!Number.isFinite(value)) throw new Error("Quantidade do item inv·lida.");
+  if (!Number.isFinite(value)) throw new Error("Quantidade do item inv√°lida.");
   const int = Math.trunc(value);
-  if (int < 1) throw new Error("Quantidade do item deve ser no mÌnimo 1.");
+  if (int < 1) throw new Error("Quantidade do item deve ser no m√≠nimo 1.");
   return int;
 }
 
 function validateComboData(data: ComboFormData) {
-  if (!data.name?.trim()) throw new Error("Nome do combo È obrigatÛrio.");
+  if (!data.name?.trim()) throw new Error("Nome do combo √© obrigat√≥rio.");
   if (!data.items || data.items.length === 0)
     throw new Error("O combo deve ter pelo menos 1 item.");
   if (!data.priceInCents || data.priceInCents <= 0)
-    throw new Error("PreÁo do combo deve ser maior que zero.");
+    throw new Error("Pre√ßo do combo deve ser maior que zero.");
   if (
     data.commissionPercent !== undefined &&
     data.commissionPercent !== null &&
     (data.commissionPercent < 0 || data.commissionPercent > 100)
   )
-    throw new Error("Comiss„o deve estar entre 0 e 100.");
+    throw new Error("Comiss√£o deve estar entre 0 e 100.");
 }
 
 // --- getCombosData ------------------------------------------------------------
@@ -94,13 +94,13 @@ export async function createCombo(data: ComboFormData) {
       const svc = await db.service.findFirst({
         where: { id: item.serviceId, barbershopId },
       });
-      if (!svc) throw new Error("ServiÁo n„o pertence a esta barbearia.");
+      if (!svc) throw new Error("Servi√ßo n√£o pertence a esta barbearia.");
     }
     if (item.type === "product" && item.productId) {
       const prd = await db.product.findFirst({
         where: { id: item.productId, barbershopId },
       });
-      if (!prd) throw new Error("Produto n„o pertence a esta barbearia.");
+      if (!prd) throw new Error("Produto n√£o pertence a esta barbearia.");
     }
   }
 
@@ -141,7 +141,7 @@ export async function updateCombo(comboId: string, data: ComboFormData) {
   const existing = await db.combo.findFirst({
     where: { id: comboId, barbershopId },
   });
-  if (!existing) throw new Error("Combo n„o encontrado.");
+  if (!existing) throw new Error("Combo n√£o encontrado.");
 
   // Validar ownership de cada componente
   for (const item of data.items) {
@@ -149,13 +149,13 @@ export async function updateCombo(comboId: string, data: ComboFormData) {
       const svc = await db.service.findFirst({
         where: { id: item.serviceId, barbershopId },
       });
-      if (!svc) throw new Error("ServiÁo n„o pertence a esta barbearia.");
+      if (!svc) throw new Error("Servi√ßo n√£o pertence a esta barbearia.");
     }
     if (item.type === "product" && item.productId) {
       const prd = await db.product.findFirst({
         where: { id: item.productId, barbershopId },
       });
-      if (!prd) throw new Error("Produto n„o pertence a esta barbearia.");
+      if (!prd) throw new Error("Produto n√£o pertence a esta barbearia.");
     }
   }
 
@@ -195,7 +195,7 @@ export async function toggleComboActive(comboId: string) {
   const combo = await db.combo.findFirst({
     where: { id: comboId, barbershopId },
   });
-  if (!combo) throw new Error("Combo n„o encontrado.");
+  if (!combo) throw new Error("Combo n√£o encontrado.");
 
   await db.combo.update({
     where: { id: comboId },
@@ -218,7 +218,7 @@ export async function getCombosAtivos(comandaId: string) {
     where: { id: comandaId, barbershopId },
     select: { id: true },
   });
-  if (!comanda) throw new Error("Comanda n„o encontrada.");
+  if (!comanda) throw new Error("Comanda n√£o encontrada.");
 
   return db.combo.findMany({
     where: { barbershopId, isActive: true },

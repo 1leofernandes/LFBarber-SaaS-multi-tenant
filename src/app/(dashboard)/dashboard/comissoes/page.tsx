@@ -10,7 +10,7 @@ import { ComissoesClient } from "./comissoes-client";
 export default async function ComissoesPage() {
   const membership = await requireMembershipWithBilling();
 
-  // Gate de módulo (navegação): START ? upsell, sem tela de erro genérica.
+  // Gate de mÃ³dulo (navegaÃ§Ã£o): START â†’ upsell, sem tela de erro genÃ©rica.
   if (!(await hasModuleAccess(membership.barbershopId, "comissoes"))) {
     redirect("/dashboard/assinar");
   }
@@ -18,7 +18,7 @@ export default async function ComissoesPage() {
   const { resumo, profissionais, dataInicio, dataFim } =
     await getComissoesData("mes_atual");
 
-  // Barbeiro vê a própria produção (serviços/produtos) no lugar do faturamento.
+  // Barbeiro vÃª a prÃ³pria produÃ§Ã£o (serviÃ§os/produtos) no lugar do faturamento.
   const meusCounts =
     membership.role === MemberRole.barber && membership.professionalId
       ? await getProfessionalMonthlyCounts(
@@ -27,8 +27,8 @@ export default async function ComissoesPage() {
         )
       : null;
 
-  // Comissão vive em Professional agora — busca todos os profissionais ativos
-  // da barbearia (não só os que têm Membership/login vinculado).
+  // ComissÃ£o vive em Professional agora â€” busca todos os profissionais ativos
+  // da barbearia (nÃ£o sÃ³ os que tÃªm Membership/login vinculado).
   const professionalsComPct =
     membership.role === MemberRole.admin
       ? (

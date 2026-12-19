@@ -47,7 +47,7 @@ function calcularIntervalo(periodo: PeriodoFiltro): {
     const nomes = [
       "Janeiro",
       "Fevereiro",
-      "Março",
+      "MarÃ§o",
       "Abril",
       "Maio",
       "Junho",
@@ -79,7 +79,7 @@ function calcularIntervalo(periodo: PeriodoFiltro): {
     const nomes = [
       "Janeiro",
       "Fevereiro",
-      "Março",
+      "MarÃ§o",
       "Abril",
       "Maio",
       "Junho",
@@ -108,7 +108,7 @@ export async function getRelatorioData(periodo: PeriodoFiltro = "mes") {
   const { barbershopId, role } = membership;
   const { inicio, fim, label } = calcularIntervalo(periodo);
 
-  // Todas as comandas fechadas no período
+  // Todas as comandas fechadas no perÃ­odo
   const comandas = await db.comanda.findMany({
     where: {
       barbershopId,
@@ -143,13 +143,13 @@ export async function getRelatorioData(periodo: PeriodoFiltro = "mes") {
   const ticketMedio =
     totalComandas > 0 ? Math.round(faturamentoTotal / totalComandas) : 0;
 
-  // Clientes únicos atendidos: contagem por clientId (FK relacional).
-  // Comandas sem clientId (atendimentos anônimos) não possuem identidade distinta — não contabilizados.
+  // Clientes Ãºnicos atendidos: contagem por clientId (FK relacional).
+  // Comandas sem clientId (atendimentos anÃ´nimos) nÃ£o possuem identidade distinta â€” nÃ£o contabilizados.
   const clientesUnicos = new Set(
     comandas.map((c) => c.clientId).filter((id): id is string => id !== null),
   ).size;
 
-  // Faturamento por método de pagamento
+  // Faturamento por mÃ©todo de pagamento
   // Comandas com ComandaPayment (split): usa cada registro individualmente.
   // Comandas legado sem registros: fallback para paymentMethod + totalInCents.
   const porPagamento = new Map<string, number>();
@@ -159,7 +159,7 @@ export async function getRelatorioData(periodo: PeriodoFiltro = "mes") {
         porPagamento.set(p.method, (porPagamento.get(p.method) ?? 0) + p.amountInCents);
       }
     } else {
-      const metodo = c.paymentMethod ?? "Não informado";
+      const metodo = c.paymentMethod ?? "NÃ£o informado";
       porPagamento.set(metodo, (porPagamento.get(metodo) ?? 0) + c.totalInCents);
     }
   }
@@ -167,7 +167,7 @@ export async function getRelatorioData(periodo: PeriodoFiltro = "mes") {
     .map(([metodo, total]) => ({ metodo: traduzirPagamento(metodo), total }))
     .sort((a, b) => b.total - a.total);
 
-  // Top serviços
+  // Top serviÃ§os
   const servicosMap = new Map<
     string,
     { nome: string; quantidade: number; totalInCents: number }
@@ -217,7 +217,7 @@ export async function getRelatorioData(periodo: PeriodoFiltro = "mes") {
     .sort((a, b) => b.quantidade - a.quantidade)
     .slice(0, 5);
 
-  // Ranking de barbeiros (só para owner)
+  // Ranking de barbeiros (sÃ³ para owner)
   const barbeirosMap = new Map<
     string,
     { nome: string; faturamento: number; comandas: number; comissoes: number }
@@ -248,8 +248,8 @@ export async function getRelatorioData(periodo: PeriodoFiltro = "mes") {
     (a, b) => b.faturamento - a.faturamento,
   );
 
-  // Evolução diária dentro do período (para gráfico de barras)
-  // Agrupa por dia se período = 31 dias, senão por semana
+  // EvoluÃ§Ã£o diÃ¡ria dentro do perÃ­odo (para grÃ¡fico de barras)
+  // Agrupa por dia se perÃ­odo = 31 dias, senÃ£o por semana
   const diasDiff = Math.ceil(
     (fim.getTime() - inicio.getTime()) / (1000 * 60 * 60 * 24),
   );
@@ -272,7 +272,7 @@ export async function getRelatorioData(periodo: PeriodoFiltro = "mes") {
       cursor.setDate(cursor.getDate() + 1);
     }
   } else {
-    // Por mês (para o ano)
+    // Por mÃªs (para o ano)
     const nomes = [
       "Jan",
       "Fev",
@@ -298,7 +298,7 @@ export async function getRelatorioData(periodo: PeriodoFiltro = "mes") {
     }
   }
 
-  // -- Pacotes — secao SEPARADA, nunca somada ao faturamentoTotal de comandas --
+  // -- Pacotes â€” secao SEPARADA, nunca somada ao faturamentoTotal de comandas --
   // Duas queries independentes da query de comandas acima:
   //  (a) "A receber": todos os ClientPackage pendentes, SEM filtro de periodo
   //      (saldo em aberto, nao um fluxo do periodo).
@@ -344,16 +344,16 @@ function traduzirPagamento(metodo: string): string {
   const mapa: Record<string, string> = {
     cash: "Dinheiro",
     pix: "PIX",
-    credit_card: "Cartão de Crédito",
-    debit_card: "Cartão de Débito",
+    credit_card: "CartÃ£o de CrÃ©dito",
+    debit_card: "CartÃ£o de DÃ©bito",
     voucher: "Voucher",
   };
   return mapa[metodo] ?? metodo;
 }
 
 // ---------------------------------------------------------------------------
-// Exportação (Excel / CSV) — acesso restrito a owner (dado agregado sensível,
-// mesmo padrão de requireRole(["admin"]) usado em pacotes/combos/profissionais).
+// ExportaÃ§Ã£o (Excel / CSV) â€” acesso restrito a owner (dado agregado sensÃ­vel,
+// mesmo padrÃ£o de requireRole(["admin"]) usado em pacotes/combos/profissionais).
 // ---------------------------------------------------------------------------
 
 export type TipoRelatorioExport =
@@ -434,8 +434,8 @@ async function buildExportData(
           { key: "profissional", header: "Profissional" },
           { key: "pagamento", header: "Pagamento" },
           { key: "bruto", header: "Bruto" },
-          { key: "comissao", header: "Comissão" },
-          { key: "liquido", header: "Líquido" },
+          { key: "comissao", header: "ComissÃ£o" },
+          { key: "liquido", header: "LÃ­quido" },
         ],
         data: rows.map((r) => ({
           data: formatDateTimeBR(r.closedAt),
@@ -454,9 +454,9 @@ async function buildExportData(
         nomeBase: "comissoes",
         columns: [
           { key: "profissional", header: "Profissional" },
-          { key: "periodo", header: "Período" },
+          { key: "periodo", header: "PerÃ­odo" },
           { key: "valorGerado", header: "Valor Gerado" },
-          { key: "valorComissao", header: "Comissão a Pagar" },
+          { key: "valorComissao", header: "ComissÃ£o a Pagar" },
         ],
         data: rows.map((r) => ({
           profissional: r.professionalName,
@@ -501,7 +501,7 @@ async function buildExportData(
           { key: "telefone", header: "Telefone" },
           { key: "email", header: "E-mail" },
           { key: "cadastro", header: "Cadastro" },
-          { key: "ultimaVisita", header: "Última Visita" },
+          { key: "ultimaVisita", header: "Ãšltima Visita" },
           { key: "totalVisitas", header: "Total de Visitas" },
           { key: "origem", header: "Origem" },
           { key: "nascimento", header: "Nascimento" },
@@ -528,7 +528,7 @@ async function buildExportData(
           { key: "cliente", header: "Cliente" },
           { key: "plano", header: "Plano" },
           { key: "status", header: "Status" },
-          { key: "inicio", header: "Início" },
+          { key: "inicio", header: "InÃ­cio" },
           { key: "fimCiclo", header: "Fim do Ciclo Atual" },
           { key: "valor", header: "Valor do Plano" },
         ],

@@ -13,7 +13,7 @@ import type {
 import { getRecommendations } from "../analytics/recommendation-engine";
 import { dismissInsight } from "./actions";
 
-// --- Config maps (sem lÛgica de negÛcio ó apenas apresentaÁ„o) ----------------
+// --- Config maps (sem l√≥gica de neg√≥cio ‚Äî apenas apresenta√ß√£o) ----------------
 
 const TYPE_CONFIG: Record<
   RecommendationType,
@@ -25,12 +25,12 @@ const TYPE_CONFIG: Record<
     bg: "rgba(212,175,55,0.12)",
   },
   REACTIVATION: {
-    label: "ReativaÁ„o",
+    label: "Reativa√ß√£o",
     color: "var(--color-primary)",
     bg: "var(--color-primary-10)",
   },
   REVENUE_OPTIMIZATION: {
-    label: "Hor·rio Ocioso",
+    label: "Hor√°rio Ocioso",
     color: "#7C3AED",
     bg: "rgba(124,58,237,0.1)",
   },
@@ -51,7 +51,7 @@ const SEVERITY_CONFIG: Record<
     bg: "rgba(239,68,68,0.12)",
   },
   medium: {
-    label: "M…DIA",
+    label: "M√âDIA",
     color: "var(--status-yellow)",
     bg: "rgba(251,191,36,0.12)",
   },
@@ -67,17 +67,17 @@ const IMPACT_CONFIG: Record<
   { label: string; color: string; bg: string }
 > = {
   alto: {
-    label: "? Alto",
+    label: "‚Üë Alto",
     color: "var(--status-green)",
     bg: "rgba(0,212,160,0.1)",
   },
-  mÈdio: {
-    label: "? MÈdio",
+  m√©dio: {
+    label: "‚Üë M√©dio",
     color: "var(--status-yellow)",
     bg: "rgba(251,191,36,0.1)",
   },
   baixo: {
-    label: "ó Baixo",
+    label: "‚Äî Baixo",
     color: "var(--text-tertiary)",
     bg: "var(--bg-card-elevated)",
   },
@@ -98,13 +98,13 @@ function getActionLink(
       return rec.metadata.clientId
         ? {
             href: `/dashboard/clients/${rec.metadata.clientId}`,
-            label: "Ver cliente ?",
+            label: "Ver cliente ‚Üí",
           }
         : null;
     case "REVENUE_OPTIMIZATION":
-      return { href: "/dashboard/agenda", label: "Ver agenda ?" };
+      return { href: "/dashboard/agenda", label: "Ver agenda ‚Üí" };
     case "CAPACITY_OPTIMIZATION":
-      return { href: "/dashboard/profissionais", label: "Ver profissional ?" };
+      return { href: "/dashboard/profissionais", label: "Ver profissional ‚Üí" };
   }
 }
 
@@ -146,7 +146,7 @@ function MetadataLine({ rec }: { rec: Recommendation }) {
 
   return (
     <p className="text-xs mt-3" style={{ color: "var(--text-tertiary)" }}>
-      {parts.join(" ∑ ")}
+      {parts.join(" ¬∑ ")}
     </p>
   );
 }
@@ -175,7 +175,7 @@ function RecommendationCard({ rec }: { rec: Recommendation }) {
         {rec.reason}
       </p>
       <p className="text-sm" style={{ color: "var(--text-secondary)" }}>
-        ? {rec.suggestedAction}
+        ‚Üí {rec.suggestedAction}
       </p>
       <MetadataLine rec={rec} />
       <div
@@ -259,28 +259,28 @@ function SummaryHeader({ summary }: { summary: RecommendationSummary }) {
       </h1>
       <p className="text-sm mb-4" style={{ color: "var(--text-tertiary)" }}>
         {summary.total === 0
-          ? "Nenhuma sugest„o no momento."
-          : `${summary.total} ${summary.total === 1 ? "sugest„o" : "sugestıes"} para aumentar o faturamento`}
+          ? "Nenhuma sugest√£o no momento."
+          : `${summary.total} ${summary.total === 1 ? "sugest√£o" : "sugest√µes"} para aumentar o faturamento`}
       </p>
       {summary.total > 0 && (
         <div className="flex flex-wrap gap-2">
           {summary.high > 0 && (
             <Badge
-              label={`? ALTA: ${summary.high}`}
+              label={`‚óè ALTA: ${summary.high}`}
               color="rgba(239,68,68,1)"
               bg="rgba(239,68,68,0.12)"
             />
           )}
           {summary.medium > 0 && (
             <Badge
-              label={`? M…DIA: ${summary.medium}`}
+              label={`‚óè M√âDIA: ${summary.medium}`}
               color="var(--status-yellow)"
               bg="rgba(251,191,36,0.12)"
             />
           )}
           {summary.low > 0 && (
             <Badge
-              label={`? BAIXA: ${summary.low}`}
+              label={`‚óè BAIXA: ${summary.low}`}
               color="var(--text-tertiary)"
               bg="var(--bg-card-elevated)"
             />
@@ -307,7 +307,7 @@ function BootstrapMode() {
 
   return (
     <div className="flex flex-col gap-4">
-      {/* Bloco 1 ó ExplicaÁ„o */}
+      {/* Bloco 1 ‚Äî Explica√ß√£o */}
       <div
         className="rounded-2xl p-6"
         style={{
@@ -320,14 +320,14 @@ function BootstrapMode() {
           className="font-bold text-sm mb-2"
           style={{ color: "var(--text-primary)" }}
         >
-          Ainda n„o temos dados suficientes para gerar insights autom·ticos
+          Ainda n√£o temos dados suficientes para gerar insights autom√°ticos
         </p>
         <p className="text-sm" style={{ color: "var(--text-secondary)" }}>
           O LIVO aprende com agendamentos e comandas fechadas da sua barbearia.
         </p>
       </div>
 
-      {/* Bloco 2 ó Checklist */}
+      {/* Bloco 2 ‚Äî Checklist */}
       <div
         className="rounded-2xl p-6"
         style={{
@@ -364,7 +364,7 @@ function BootstrapMode() {
         </ul>
       </div>
 
-      {/* Bloco 3 ó AÁıes r·pidas */}
+      {/* Bloco 3 ‚Äî A√ß√µes r√°pidas */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         {quickActions.map((action) => (
           <a
@@ -383,12 +383,12 @@ function BootstrapMode() {
         ))}
       </div>
 
-      {/* Bloco 4 ó Micro copy */}
+      {/* Bloco 4 ‚Äî Micro copy */}
       <p
         className="text-xs text-center"
         style={{ color: "var(--text-tertiary)" }}
       >
-        Os insights aparecem automaticamente quando houver histÛrico suficiente
+        Os insights aparecem automaticamente quando houver hist√≥rico suficiente
         de clientes e atendimentos.
       </p>
     </div>
@@ -420,7 +420,7 @@ export default async function InsightsPage() {
   const membership = await requireRole(["admin"]);
   const { barbershopId } = membership;
 
-  // Gate de mÛdulo (navegaÁ„o): START ? upsell.
+  // Gate de m√≥dulo (navega√ß√£o): START ‚Üí upsell.
   if (!(await hasModuleAccess(barbershopId, "insights"))) {
     redirect("/dashboard/assinar");
   }
@@ -452,7 +452,7 @@ export default async function InsightsPage() {
           className="text-sm hover:underline w-fit"
           style={{ color: "var(--color-primary)" }}
         >
-          ? Dashboard
+          ‚Üê Dashboard
         </a>
 
         <SummaryHeader summary={summary} />
@@ -466,11 +466,11 @@ export default async function InsightsPage() {
               recommendations={vipRisk}
             />
             <RecommendationSection
-              title="ReativaÁ„o de Clientes"
+              title="Reativa√ß√£o de Clientes"
               recommendations={reactivation}
             />
             <RecommendationSection
-              title="OtimizaÁ„o da Barbearia"
+              title="Otimiza√ß√£o da Barbearia"
               recommendations={otimizacao}
             />
           </>

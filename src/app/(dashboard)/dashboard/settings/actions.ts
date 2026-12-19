@@ -12,9 +12,9 @@ import { requireRole } from "@/lib/permissions";
 import { revalidatePath } from "next/cache";
 import { recalcularComissoesPendentes } from "../comissoes/actions";
 
-// --- ATUALIZAR COMISS√O DO PROFISSIONAL ---------------------------------------
-// Campos de comiss„o vivem em Professional (n„o em Membership) ó um
-// profissional pode ter comiss„o configurada mesmo sem login/convite aceito.
+// --- ATUALIZAR COMISS√ÉO DO PROFISSIONAL ---------------------------------------
+// Campos de comiss√£o vivem em Professional (n√£o em Membership) ‚Äî um
+// profissional pode ter comiss√£o configurada mesmo sem login/convite aceito.
 
 export async function updateMembershipComissao(data: {
   professionalId: string;
@@ -24,15 +24,15 @@ export async function updateMembershipComissao(data: {
   commissionProductPct: number | null;
 }): Promise<{ atualizados: number }> {
   const membership = await requireRole("admin");
-  // Config de % de comiss„o È funcionalidade do mÛdulo Comissıes (mora aqui por
-  // histÛrico, mas o gate È "comissoes"). Hard-stop via throw, padr„o do clube.
+  // Config de % de comiss√£o √© funcionalidade do m√≥dulo Comiss√µes (mora aqui por
+  // hist√≥rico, mas o gate √© "comissoes"). Hard-stop via throw, padr√£o do clube.
   await requireModuleAccess(membership.barbershopId, "comissoes");
 
   const target = await db.professional.findFirst({
     where: { id: data.professionalId, barbershopId: membership.barbershopId },
   });
 
-  if (!target) throw new Error("Profissional n„o encontrado.");
+  if (!target) throw new Error("Profissional n√£o encontrado.");
 
   await db.professional.update({
     where: { id: data.professionalId },
@@ -49,16 +49,16 @@ export async function updateMembershipComissao(data: {
   revalidatePath("/dashboard/profissionais");
 
   // Recalcula retroativamente itens pendentes (commissionValue null) de
-  // comandas j· fechadas desse profissional, agora que a comiss„o mudou.
+  // comandas j√° fechadas desse profissional, agora que a comiss√£o mudou.
   const resultado = await recalcularComissoesPendentes(data.professionalId);
 
   return { atualizados: resultado.atualizados };
 }
 
-// --- SERVI«OS -----------------------------------------------------------------
+// --- SERVI√áOS -----------------------------------------------------------------
 
-// O input de preÁo (CurrencyInput) j· envia o valor como inteiro de centavos
-// via campo hidden. Mantemos apenas os dÌgitos por seguranÁa.
+// O input de pre√ßo (CurrencyInput) j√° envia o valor como inteiro de centavos
+// via campo hidden. Mantemos apenas os d√≠gitos por seguran√ßa.
 function parsePriceToCents(price: string): number {
   return parseInt(price.replace(/\D/g, ""), 10) || 0;
 }
@@ -71,7 +71,7 @@ export async function addService(_: unknown, formData: FormData) {
     const duration = Number(formData.get("duration"));
     const price = String(formData.get("price") || "0");
 
-    if (!name) return { error: "Nome do serviÁo obrigatÛrio." };
+    if (!name) return { error: "Nome do servi√ßo obrigat√≥rio." };
 
     await db.service.create({
       data: {
@@ -85,8 +85,8 @@ export async function addService(_: unknown, formData: FormData) {
     revalidatePath("/dashboard/settings");
     return { success: true };
   } catch (err) {
-    log.error("erro ao criar serviÁo", { barbershopId: membership.barbershopId }, err);
-    return { error: "Erro ao criar serviÁo." };
+    log.error("erro ao criar servi√ßo", { barbershopId: membership.barbershopId }, err);
+    return { error: "Erro ao criar servi√ßo." };
   }
 }
 
@@ -103,7 +103,7 @@ export async function updateService(_: unknown, formData: FormData) {
       where: { id: serviceId, barbershopId: membership.barbershopId },
     });
 
-    if (!service) return { error: "ServiÁo n„o encontrado." };
+    if (!service) return { error: "Servi√ßo n√£o encontrado." };
 
     await db.service.update({
       where: { id: serviceId },
@@ -117,8 +117,8 @@ export async function updateService(_: unknown, formData: FormData) {
     revalidatePath("/dashboard/settings");
     return { success: true };
   } catch (err) {
-    log.error("erro ao atualizar serviÁo", { barbershopId: membership.barbershopId }, err);
-    return { error: "Erro ao atualizar serviÁo." };
+    log.error("erro ao atualizar servi√ßo", { barbershopId: membership.barbershopId }, err);
+    return { error: "Erro ao atualizar servi√ßo." };
   }
 }
 
@@ -131,21 +131,21 @@ export async function deleteService(
     where: { id: serviceId, barbershopId: membership.barbershopId },
   });
 
-  if (!service) throw new Error("ServiÁo n„o encontrado.");
+  if (!service) throw new Error("Servi√ßo n√£o encontrado.");
 
   try {
     await db.service.delete({ where: { id: serviceId } });
   } catch (err) {
-    // P2003 = violaÁ„o de FK: o serviÁo est· referenciado por agendamentos
-    // existentes (Appointment.serviceId È RESTRICT). Retorna mensagem amig·vel
-    // em vez de deixar o throw cru cair no error boundary genÈrico da p·gina.
+    // P2003 = viola√ß√£o de FK: o servi√ßo est√° referenciado por agendamentos
+    // existentes (Appointment.serviceId √© RESTRICT). Retorna mensagem amig√°vel
+    // em vez de deixar o throw cru cair no error boundary gen√©rico da p√°gina.
     if (
       err instanceof Prisma.PrismaClientKnownRequestError &&
       err.code === "P2003"
     ) {
       return {
         error:
-          "Este serviÁo est· em uso em agendamentos existentes. Desative-o em vez de excluir.",
+          "Este servi√ßo est√° em uso em agendamentos existentes. Desative-o em vez de excluir.",
       };
     }
     throw err;
@@ -162,7 +162,7 @@ export async function toggleServiceActive(serviceId: string) {
     where: { id: serviceId, barbershopId: membership.barbershopId },
   });
 
-  if (!service) throw new Error("ServiÁo n„o encontrado.");
+  if (!service) throw new Error("Servi√ßo n√£o encontrado.");
 
   await db.service.update({
     where: { id: serviceId },
@@ -172,21 +172,21 @@ export async function toggleServiceActive(serviceId: string) {
   revalidatePath("/dashboard/settings");
 }
 
-// --- INFORMA«’ES B¡SICAS ------------------------------------------------------
+// --- INFORMA√á√ïES B√ÅSICAS ------------------------------------------------------
 
 export async function updateBasicInfo(_: unknown, formData: FormData) {
   const membership = await requireRole("admin");
 
   try {
     const name = String(formData.get("name") || "").trim();
-    // Telefone persistido como dÌgitos (o PhoneInput j· envia dÌgitos).
+    // Telefone persistido como d√≠gitos (o PhoneInput j√° envia d√≠gitos).
     const phone = String(formData.get("phone") || "").replace(/\D/g, "");
     const city = String(formData.get("city") || "").trim();
     const street = String(formData.get("street") || "").trim();
     const neighborhood = String(formData.get("neighborhood") || "").trim();
     const cep = String(formData.get("cep") || "").replace(/\D/g, "");
 
-    if (!name) return { error: "Nome da barbearia È obrigatÛrio." };
+    if (!name) return { error: "Nome da barbearia √© obrigat√≥rio." };
 
     await db.barbershop.update({
       where: { id: membership.barbershopId },
@@ -203,12 +203,12 @@ export async function updateBasicInfo(_: unknown, formData: FormData) {
     revalidatePath("/dashboard/settings");
     return { success: true };
   } catch (err) {
-    log.error("erro ao salvar informaÁıes b·sicas", { barbershopId: membership.barbershopId }, err);
-    return { error: "Erro ao salvar informaÁıes." };
+    log.error("erro ao salvar informa√ß√µes b√°sicas", { barbershopId: membership.barbershopId }, err);
+    return { error: "Erro ao salvar informa√ß√µes." };
   }
 }
 
-// --- HOR¡RIOS DE FUNCIONAMENTO ------------------------------------------------
+// --- HOR√ÅRIOS DE FUNCIONAMENTO ------------------------------------------------
 
 export async function updateBusinessHours(_: unknown, formData: FormData) {
   const membership = await requireRole("admin");
@@ -236,14 +236,14 @@ export async function updateBusinessHours(_: unknown, formData: FormData) {
     revalidatePath("/dashboard/settings");
     return { success: true };
   } catch (err) {
-    log.error("erro ao salvar hor·rios de funcionamento", { barbershopId: membership.barbershopId }, err);
-    return { error: "Erro ao salvar hor·rios." };
+    log.error("erro ao salvar hor√°rios de funcionamento", { barbershopId: membership.barbershopId }, err);
+    return { error: "Erro ao salvar hor√°rios." };
   }
 }
 
 // --- DADOS PESSOAIS DO OWNER --------------------------------------------------
 
-// --- PIN DE SEGURAN«A PARA REABRIR COMANDAS ----------------------------------
+// --- PIN DE SEGURAN√áA PARA REABRIR COMANDAS ----------------------------------
 
 export async function updateReopenPin(
   pin: string,
@@ -252,7 +252,7 @@ export async function updateReopenPin(
 
   const cleaned = pin.replace(/\D/g, "");
   if (cleaned.length < 4 || cleaned.length > 6) {
-    return { success: false, error: "PIN deve ter entre 4 e 6 dÌgitos numÈricos." };
+    return { success: false, error: "PIN deve ter entre 4 e 6 d√≠gitos num√©ricos." };
   }
 
   const hash = await bcrypt.hash(cleaned, 10);
@@ -277,11 +277,11 @@ export async function updatePersonalInfo(_: unknown, formData: FormData) {
     const phone =
       String(formData.get("phone") || "").replace(/\D/g, "") || null;
 
-    if (!name) return { error: "Nome È obrigatÛrio." };
+    if (!name) return { error: "Nome √© obrigat√≥rio." };
 
-    // Checagem antecipada de CPF duplicado (mesmo padr„o do onboarding). Exclui
-    // o prÛprio owner (currentUserId) ó sem isso, salvar sem mudar o CPF
-    // acusaria falso positivo contra a prÛpria conta.
+    // Checagem antecipada de CPF duplicado (mesmo padr√£o do onboarding). Exclui
+    // o pr√≥prio owner (currentUserId) ‚Äî sem isso, salvar sem mudar o CPF
+    // acusaria falso positivo contra a pr√≥pria conta.
     if (cpf) {
       const { available } = await checkCpfAvailable(cpf, membership.userId);
       if (!available) return { error: CPF_TAKEN_MESSAGE };
@@ -306,7 +306,7 @@ export async function updatePersonalInfo(_: unknown, formData: FormData) {
     revalidatePath("/dashboard/settings");
     return { success: true };
   } catch (err) {
-    // Rede de seguranÁa: corrida entre a prÈ-checagem e o update.
+    // Rede de seguran√ßa: corrida entre a pr√©-checagem e o update.
     if (
       err instanceof Prisma.PrismaClientKnownRequestError &&
       err.code === "P2002"
@@ -326,7 +326,7 @@ export async function updatePersonalInfo(_: unknown, formData: FormData) {
   }
 }
 
-// -- RANKING TV ó METAS & PIN --------------------------------------
+// -- RANKING TV ‚Äî METAS & PIN --------------------------------------
 
 // Upsert meta geral da barbearia (valor em centavos)
 export async function upsertBarbershopGoal(
@@ -346,7 +346,7 @@ export async function upsertBarbershopGoal(
   revalidatePath("/dashboard/settings");
 }
 
-// Upsert meta individual de profissional (quantidade de serviÁos)
+// Upsert meta individual de profissional (quantidade de servi√ßos)
 export async function upsertProfessionalGoal(
   professionalId: string,
   period: GoalPeriod,
@@ -356,11 +356,11 @@ export async function upsertProfessionalGoal(
   const barbershopId = membership.barbershopId;
   await requireModuleAccess(barbershopId, "tv");
 
-  // Garante que o profissional pertence ‡ barbearia
+  // Garante que o profissional pertence √† barbearia
   const professional = await db.professional.findFirst({
     where: { id: professionalId, barbershopId },
   });
-  if (!professional) throw new Error("Profissional n„o encontrado.");
+  if (!professional) throw new Error("Profissional n√£o encontrado.");
 
   await db.professionalGoal.upsert({
     where: { professionalId_period: { professionalId, period } },
@@ -371,7 +371,7 @@ export async function upsertProfessionalGoal(
   revalidatePath("/dashboard/settings");
 }
 
-// Gera (ou regenera) PIN de 6 dÌgitos globalmente ˙nico para a barbearia
+// Gera (ou regenera) PIN de 6 d√≠gitos globalmente √∫nico para a barbearia
 export async function generateTvPin(): Promise<string> {
   const membership = await requireRole(["admin"]);
   const barbershopId = membership.barbershopId;
@@ -380,14 +380,14 @@ export async function generateTvPin(): Promise<string> {
   let pin: string;
   let attempts = 0;
   while (true) {
-    // 6 dÌgitos: 000000ñ999999
+    // 6 d√≠gitos: 000000‚Äì999999
     pin = String(Math.floor(Math.random() * 1_000_000)).padStart(6, "0");
     const conflict = await db.barbershop.findFirst({
       where: { tvPin: pin },
     });
     if (!conflict || conflict.id === barbershopId) break;
     if (++attempts > 20) {
-      throw new Error("N„o foi possÌvel gerar PIN ˙nico. Tente novamente.");
+      throw new Error("N√£o foi poss√≠vel gerar PIN √∫nico. Tente novamente.");
     }
   }
 
@@ -414,10 +414,10 @@ export async function revokeTvDevice(deviceId: string) {
 }
 
 // --- FOTO DE CAPA DA BARBEARIA ------------------------------------------------
-// Espelha o padr„o de uploadProfessionalAvatar: RBAC owner, barbershopId do
-// membership, uploadImageToBlob reusado, del() da imagem antiga sÛ depois do
-// upload novo confirmado, e revalidaÁ„o da p·gina p˙blica alÈm do Settings.
-// A compress„o do arquivo acontece no CLIENTE (compressImageFile, maxSide 1600).
+// Espelha o padr√£o de uploadProfessionalAvatar: RBAC owner, barbershopId do
+// membership, uploadImageToBlob reusado, del() da imagem antiga s√≥ depois do
+// upload novo confirmado, e revalida√ß√£o da p√°gina p√∫blica al√©m do Settings.
+// A compress√£o do arquivo acontece no CLIENTE (compressImageFile, maxSide 1600).
 
 export type CoverUploadResult =
   | { success: true; coverPhotoUrl: string }
@@ -437,12 +437,12 @@ export async function uploadBarbershopCover(
     select: { coverPhotoUrl: true, slug: true },
   });
   if (!barbershop) {
-    return { success: false, error: "Barbearia n„o encontrada." };
+    return { success: false, error: "Barbearia n√£o encontrada." };
   }
 
   const file = formData.get("cover");
   if (!(file instanceof File)) {
-    return { success: false, error: "Arquivo inv·lido." };
+    return { success: false, error: "Arquivo inv√°lido." };
   }
 
   const uploaded = await uploadImageToBlob({
@@ -455,7 +455,7 @@ export async function uploadBarbershopCover(
     return { success: false, error: uploaded.error };
   }
 
-  // Remove a capa antiga sÛ depois do upload novo ter sido confirmado.
+  // Remove a capa antiga s√≥ depois do upload novo ter sido confirmado.
   if (barbershop.coverPhotoUrl) {
     try { await del(barbershop.coverPhotoUrl); } catch {}
   }
@@ -480,7 +480,7 @@ export async function removeBarbershopCover(): Promise<CoverUploadResult> {
     select: { coverPhotoUrl: true, slug: true },
   });
   if (!barbershop) {
-    return { success: false, error: "Barbearia n„o encontrada." };
+    return { success: false, error: "Barbearia n√£o encontrada." };
   }
 
   if (barbershop.coverPhotoUrl) {
@@ -499,11 +499,11 @@ export async function removeBarbershopCover(): Promise<CoverUploadResult> {
 }
 
 // --- FOTO DE PERFIL / LOGO DA BARBEARIA ---------------------------------------
-// Espelha 1:1 o padr„o da capa (uploadBarbershopCover): RBAC owner,
+// Espelha 1:1 o padr√£o da capa (uploadBarbershopCover): RBAC owner,
 // barbershopId do membership, uploadImageToBlob reusado, del() da imagem antiga
-// sÛ depois do upload novo confirmado, revalidaÁ„o da p·gina p˙blica + Settings.
-// A compress„o acontece no CLIENTE (compressImageFile, maxSide 800 ó imagem
-// pequena/quadrada, n„o precisa de 1600 como a capa).
+// s√≥ depois do upload novo confirmado, revalida√ß√£o da p√°gina p√∫blica + Settings.
+// A compress√£o acontece no CLIENTE (compressImageFile, maxSide 800 ‚Äî imagem
+// pequena/quadrada, n√£o precisa de 1600 como a capa).
 
 export type LogoUploadResult =
   | { success: true; logoUrl: string }
@@ -523,12 +523,12 @@ export async function uploadBarbershopLogo(
     select: { logoUrl: true, slug: true },
   });
   if (!barbershop) {
-    return { success: false, error: "Barbearia n„o encontrada." };
+    return { success: false, error: "Barbearia n√£o encontrada." };
   }
 
   const file = formData.get("logo");
   if (!(file instanceof File)) {
-    return { success: false, error: "Arquivo inv·lido." };
+    return { success: false, error: "Arquivo inv√°lido." };
   }
 
   const uploaded = await uploadImageToBlob({
@@ -541,7 +541,7 @@ export async function uploadBarbershopLogo(
     return { success: false, error: uploaded.error };
   }
 
-  // Remove o logo antigo sÛ depois do upload novo ter sido confirmado.
+  // Remove o logo antigo s√≥ depois do upload novo ter sido confirmado.
   if (barbershop.logoUrl) {
     try { await del(barbershop.logoUrl); } catch {}
   }
@@ -566,7 +566,7 @@ export async function removeBarbershopLogo(): Promise<LogoUploadResult> {
     select: { logoUrl: true, slug: true },
   });
   if (!barbershop) {
-    return { success: false, error: "Barbearia n„o encontrada." };
+    return { success: false, error: "Barbearia n√£o encontrada." };
   }
 
   if (barbershop.logoUrl) {

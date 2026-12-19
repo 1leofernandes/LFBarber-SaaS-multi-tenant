@@ -14,8 +14,8 @@ import { normalizeReferralCode } from "@/lib/referral";
 import { PRESET_SERVICES } from "@/app/(onboarding)/onboarding/data";
 import bcrypt from "bcryptjs";
 
-// LIVO-009 — cadastro unificado (User + Barbershop + Membership + Professional
-// numa única submissão). Mesmo padrão de src/app/[slug]/book/actions.ts para IP.
+// LIVO-009 â€” cadastro unificado (User + Barbershop + Membership + Professional
+// numa Ãºnica submissÃ£o). Mesmo padrÃ£o de src/app/[slug]/book/actions.ts para IP.
 async function getClientIp(): Promise<string> {
   try {
     const h = await headers();
@@ -24,7 +24,7 @@ async function getClientIp(): Promise<string> {
     const real = h.get("x-real-ip");
     if (real) return real.trim();
   } catch {
-    // headers() indisponível fora de contexto Next.js (ex: testes)
+    // headers() indisponÃ­vel fora de contexto Next.js (ex: testes)
   }
   return "unknown";
 }
@@ -33,7 +33,7 @@ function slugify(text: string): string {
   return text
     .toLowerCase()
     .normalize("NFD")
-    .replace(/[`-?]/g, "")
+    .replace(/[\u0300-\u036f]/g, "")
     .replace(/[^a-z0-9\s-]/g, "")
     .trim()
     .replace(/\s+/g, "-")
@@ -60,40 +60,40 @@ export async function registerAndCreateBarbershop(
     return { error: "Preencha todos os campos." };
   }
   if (password !== confirm) {
-    return { error: "As senhas não coincidem." };
+    return { error: "As senhas nÃ£o coincidem." };
   }
   if (password.length < 6) {
-    return { error: "A senha precisa ter no mínimo 6 caracteres." };
+    return { error: "A senha precisa ter no mÃ­nimo 6 caracteres." };
   }
   if (formData.get("acceptTerms") !== "on") {
     return {
-      error: "Você precisa aceitar os Termos de Uso e a Política de Privacidade.",
+      error: "VocÃª precisa aceitar os Termos de Uso e a PolÃ­tica de Privacidade.",
     };
   }
 
   const existingUser = await db.user.findUnique({ where: { email } });
   if (existingUser) {
-    return { error: "Este e-mail já está cadastrado." };
+    return { error: "Este e-mail jÃ¡ estÃ¡ cadastrado." };
   }
 
   const slug = slugify(barbershopName);
   if (!slug) {
-    return { error: "Nome da barbearia inválido." };
+    return { error: "Nome da barbearia invÃ¡lido." };
   }
   const existingSlug = await db.barbershop.findUnique({ where: { slug } });
   if (existingSlug) {
     return {
-      error: "Este nome de barbearia já está em uso. Escolha um nome diferente.",
+      error: "Este nome de barbearia jÃ¡ estÃ¡ em uso. Escolha um nome diferente.",
     };
   }
 
-  // Trial automático no plano PRO (decisão de produto do LIVO-009).
+  // Trial automÃ¡tico no plano PRO (decisÃ£o de produto do LIVO-009).
   const trialDays = TRIAL_DAYS.pro;
   const trialEndsAt = new Date();
   trialEndsAt.setDate(trialEndsAt.getDate() + trialDays);
 
-  // Programa Embaixadores (A4): mesma resolução silenciosa já usada em
-  // onboarding/actions.ts — código ausente/inválido nunca bloqueia o cadastro.
+  // Programa Embaixadores (A4): mesma resoluÃ§Ã£o silenciosa jÃ¡ usada em
+  // onboarding/actions.ts â€” cÃ³digo ausente/invÃ¡lido nunca bloqueia o cadastro.
   const ref = normalizeReferralCode(formData.get("ref") as string | null);
   const referrer = ref
     ? await db.barbershop.findUnique({
@@ -168,8 +168,8 @@ export async function registerAndCreateBarbershop(
       return user.id;
     });
   } catch (err) {
-    // P2002 (violação de unicidade): rede de segurança para corridas entre a
-    // pré-checagem e o INSERT. Mesmo padrão de onboarding/actions.ts.
+    // P2002 (violaÃ§Ã£o de unicidade): rede de seguranÃ§a para corridas entre a
+    // prÃ©-checagem e o INSERT. Mesmo padrÃ£o de onboarding/actions.ts.
     if (
       err instanceof Prisma.PrismaClientKnownRequestError &&
       err.code === "P2002"
@@ -188,16 +188,16 @@ export async function registerAndCreateBarbershop(
       });
 
       if (hits("email")) {
-        return { error: "Este e-mail já está cadastrado." };
+        return { error: "Este e-mail jÃ¡ estÃ¡ cadastrado." };
       }
       if (hits("slug")) {
         return {
           error:
-            "Este nome de barbearia já está em uso. Escolha um nome diferente.",
+            "Este nome de barbearia jÃ¡ estÃ¡ em uso. Escolha um nome diferente.",
         };
       }
       return {
-        error: "Alguns dados já estão cadastrados. Revise e tente novamente.",
+        error: "Alguns dados jÃ¡ estÃ£o cadastrados. Revise e tente novamente.",
       };
     }
 
@@ -205,27 +205,27 @@ export async function registerAndCreateBarbershop(
     throw err;
   }
 
-  // Registra o aceite dos termos (append-only), só após a conta existir de
-  // fato. Antes do auto-login, mesmo padrão de registerUser.
+  // Registra o aceite dos termos (append-only), sÃ³ apÃ³s a conta existir de
+  // fato. Antes do auto-login, mesmo padrÃ£o de registerUser.
   await recordTermsAcceptance(userId);
 
-  // LIVO-046: falha no provedor de e-mail (Resend) ou na geração do token de
-  // verificação nunca pode derrubar o cadastro — User/Barbershop já foram
-  // persistidos com sucesso na transação acima. Loga e segue.
+  // LIVO-046: falha no provedor de e-mail (Resend) ou na geraÃ§Ã£o do token de
+  // verificaÃ§Ã£o nunca pode derrubar o cadastro â€” User/Barbershop jÃ¡ foram
+  // persistidos com sucesso na transaÃ§Ã£o acima. Loga e segue.
   try {
     await sendWelcomeEmail(email, name);
     const verificationToken = await createEmailVerificationToken(userId);
     await sendEmailVerification(email, name, verificationToken);
   } catch (err) {
     log.onboarding.error(
-      "falha ao enviar e-mails de cadastro (não bloqueante)",
+      "falha ao enviar e-mails de cadastro (nÃ£o bloqueante)",
       { userId },
       err,
     );
   }
 
-  // Login automático e vai direto para o dashboard — não há mais uma segunda
-  // tela de onboarding antes de ver o produto (decisão do LIVO-009).
+  // Login automÃ¡tico e vai direto para o dashboard â€” nÃ£o hÃ¡ mais uma segunda
+  // tela de onboarding antes de ver o produto (decisÃ£o do LIVO-009).
   await signIn("credentials", {
     email,
     password,

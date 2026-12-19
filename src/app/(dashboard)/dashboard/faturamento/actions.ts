@@ -47,7 +47,7 @@ export async function getFaturamentoData(): Promise<FaturamentoData> {
     faturas: [],
   };
 
-  // Lifetime e trial não têm assinatura Asaas ainda — nada a buscar.
+  // Lifetime e trial nÃ£o tÃªm assinatura Asaas ainda â€” nada a buscar.
   if (!barbershop.asaasSubscriptionId) {
     return base;
   }
@@ -80,7 +80,7 @@ export async function getFaturamentoData(): Promise<FaturamentoData> {
     return {
       ...base,
       erroAsaas:
-        "Não foi possível carregar o histórico de faturas agora. Tente novamente em instantes.",
+        "NÃ£o foi possÃ­vel carregar o histÃ³rico de faturas agora. Tente novamente em instantes.",
     };
   }
 }
@@ -99,7 +99,7 @@ export async function cancelSubscriptionAction(): Promise<CancelResult> {
   });
 
   if (barbershop.planStatus === PlanStatus.lifetime) {
-    return { error: "Contas com acesso vitalício não podem ser canceladas." };
+    return { error: "Contas com acesso vitalÃ­cio nÃ£o podem ser canceladas." };
   }
 
   if (!barbershop.asaasSubscriptionId) {
@@ -107,7 +107,7 @@ export async function cancelSubscriptionAction(): Promise<CancelResult> {
   }
 
   if (barbershop.planStatus === PlanStatus.cancelled) {
-    return { error: "Assinatura já está cancelada." };
+    return { error: "Assinatura jÃ¡ estÃ¡ cancelada." };
   }
 
   try {
@@ -116,8 +116,8 @@ export async function cancelSubscriptionAction(): Promise<CancelResult> {
       barbershopId: membership.barbershopId,
       subscriptionId: barbershop.asaasSubscriptionId,
     });
-    // NÃO atualiza planStatus aqui — fonte única de verdade é o webhook
-    // (SUBSCRIPTION_DELETED), mesmo princípio já usado em /dashboard/assinar.
+    // NÃƒO atualiza planStatus aqui â€” fonte Ãºnica de verdade Ã© o webhook
+    // (SUBSCRIPTION_DELETED), mesmo princÃ­pio jÃ¡ usado em /dashboard/assinar.
     return { success: true };
   } catch (err) {
     log.billing.error(

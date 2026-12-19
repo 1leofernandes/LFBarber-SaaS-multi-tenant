@@ -72,15 +72,15 @@ export async function createProfessional(data: {
 
   const name = data.name.trim();
   if (!name) {
-    return { success: false, error: "Nome do profissional È obrigatÛrio." };
+    return { success: false, error: "Nome do profissional √© obrigat√≥rio." };
   }
   if (name.length > 100) {
-    return { success: false, error: "Nome deve ter no m·ximo 100 caracteres." };
+    return { success: false, error: "Nome deve ter no m√°ximo 100 caracteres." };
   }
 
   const bio = data.bio?.trim() || null;
   if (bio && bio.length > 500) {
-    return { success: false, error: "Bio deve ter no m·ximo 500 caracteres." };
+    return { success: false, error: "Bio deve ter no m√°ximo 500 caracteres." };
   }
 
   const currentYear = new Date().getFullYear();
@@ -88,7 +88,7 @@ export async function createProfessional(data: {
     data.yearStarted !== undefined &&
     (data.yearStarted < 1950 || data.yearStarted > currentYear)
   ) {
-    return { success: false, error: `Ano de inÌcio deve estar entre 1950 e ${currentYear}.` };
+    return { success: false, error: `Ano de in√≠cio deve estar entre 1950 e ${currentYear}.` };
   }
   const specialties = (data.specialties ?? [])
     .map((s) => s.trim())
@@ -144,20 +144,20 @@ export async function updateProfessional(
   });
 
   if (!professional) {
-    return { success: false, error: "Profissional n„o encontrado." };
+    return { success: false, error: "Profissional n√£o encontrado." };
   }
 
   const name = data.name.trim();
   if (!name) {
-    return { success: false, error: "Nome do profissional È obrigatÛrio." };
+    return { success: false, error: "Nome do profissional √© obrigat√≥rio." };
   }
   if (name.length > 100) {
-    return { success: false, error: "Nome deve ter no m·ximo 100 caracteres." };
+    return { success: false, error: "Nome deve ter no m√°ximo 100 caracteres." };
   }
 
   const bio = data.bio?.trim() || null;
   if (bio && bio.length > 500) {
-    return { success: false, error: "Bio deve ter no m·ximo 500 caracteres." };
+    return { success: false, error: "Bio deve ter no m√°ximo 500 caracteres." };
   }
 
   const currentYear = new Date().getFullYear();
@@ -165,7 +165,7 @@ export async function updateProfessional(
     data.yearStarted !== undefined &&
     (data.yearStarted < 1950 || data.yearStarted > currentYear)
   ) {
-    return { success: false, error: `Ano de inÌcio deve estar entre 1950 e ${currentYear}.` };
+    return { success: false, error: `Ano de in√≠cio deve estar entre 1950 e ${currentYear}.` };
   }
   const specialties = (data.specialties ?? [])
     .map((s) => s.trim())
@@ -205,7 +205,7 @@ export async function toggleProfessionalActive(
   });
 
   if (!professional) {
-    return { success: false, error: "Profissional n„o encontrado." };
+    return { success: false, error: "Profissional n√£o encontrado." };
   }
 
   if (professional.isActive && !confirmDeactivate) {
@@ -259,7 +259,7 @@ export async function deleteProfessional(
   });
 
   if (!professional) {
-    return { success: false, error: "Profissional n„o encontrado." };
+    return { success: false, error: "Profissional n√£o encontrado." };
   }
 
   if (
@@ -269,7 +269,7 @@ export async function deleteProfessional(
     return {
       success: false,
       error:
-        "Profissional possui histÛrico de atendimentos ou comandas. Apenas desativaÁ„o È permitida.",
+        "Profissional possui hist√≥rico de atendimentos ou comandas. Apenas desativa√ß√£o √© permitida.",
     };
   }
 
@@ -278,10 +278,10 @@ export async function deleteProfessional(
   revalidatePath("/dashboard/profissionais");
   revalidatePath("/dashboard/settings/acessos");
 
-  return { success: true, message: "Profissional excluÌdo com sucesso." };
+  return { success: true, message: "Profissional exclu√≠do com sucesso." };
 }
 
-// --- Upload / remoÁ„o de avatar -----------------------------------------------
+// --- Upload / remo√ß√£o de avatar -----------------------------------------------
 
 export type AvatarUploadResult =
   | { success: true; message: string; avatarUrl: string }
@@ -301,12 +301,12 @@ export async function uploadProfessionalAvatar(
     where: { id: professionalId, barbershopId: membership.barbershopId },
   });
   if (!professional) {
-    return { success: false, error: "Profissional n„o encontrado." };
+    return { success: false, error: "Profissional n√£o encontrado." };
   }
 
   const file = formData.get("avatar");
   if (!(file instanceof File)) {
-    return { success: false, error: "Arquivo inv·lido." };
+    return { success: false, error: "Arquivo inv√°lido." };
   }
 
   const uploaded = await uploadImageToBlob({
@@ -319,7 +319,7 @@ export async function uploadProfessionalAvatar(
     return { success: false, error: uploaded.error };
   }
 
-  // Remove a foto antiga sÛ depois do upload novo ter sido confirmado.
+  // Remove a foto antiga s√≥ depois do upload novo ter sido confirmado.
   if (professional.avatarUrl) {
     try { await del(professional.avatarUrl); } catch {}
   }
@@ -344,7 +344,7 @@ export async function removeProfessionalAvatar(
     where: { id: professionalId, barbershopId: membership.barbershopId },
   });
   if (!professional) {
-    return { success: false, error: "Profissional n„o encontrado." };
+    return { success: false, error: "Profissional n√£o encontrado." };
   }
 
   if (professional.avatarUrl) {

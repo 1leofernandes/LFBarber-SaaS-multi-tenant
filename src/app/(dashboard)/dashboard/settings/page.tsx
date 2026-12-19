@@ -11,7 +11,7 @@ export default async function SettingsPage() {
   const membership = await requireRole(MemberRole.admin);
   const barbershopId = membership.barbershopId;
 
-  // Settings continua acessível a todos; só a seção Ranking TV é gateada.
+  // Settings continua acessÃ­vel a todos; sÃ³ a seÃ§Ã£o Ranking TV Ã© gateada.
   const hasTv = await hasModuleAccess(barbershopId, "tv");
 
   const [user, barbershop] = await Promise.all([
@@ -45,7 +45,7 @@ export default async function SettingsPage() {
 
   if (!barbershop || !user) redirect("/onboarding");
 
-  // -- Ranking TV — metas, PIN e dispositivos --
+  // -- Ranking TV â€” metas, PIN e dispositivos --
   const [barbershopGoals, profGoalsRaw, tvDevices, barbershopForPin, professionalsRaw] =
     await Promise.all([
       db.barbershopGoal.findMany({ where: { barbershopId } }),
@@ -88,7 +88,7 @@ export default async function SettingsPage() {
             className="flex items-center gap-1.5 text-xs hover:opacity-70 transition-opacity mr-2"
             style={{ color: "var(--text-tertiary)" }}
           >
-            ? Dashboard
+            â† Dashboard
           </a>
           <span
             style={{
@@ -107,13 +107,13 @@ export default async function SettingsPage() {
               color: "var(--text-primary)",
             }}
           >
-            Configurações
+            ConfiguraÃ§Ãµes
           </span>
         </div>
       </header>
 
       <main className="max-w-2xl mx-auto px-6 py-8 flex flex-col gap-6">
-        {/* Endereço público */}
+        {/* EndereÃ§o pÃºblico */}
         <div
           className="flex items-center justify-between p-4 rounded-xl"
           style={{
@@ -127,7 +127,7 @@ export default async function SettingsPage() {
                 className="text-xs font-semibold mb-1"
                 style={{ color: "var(--text-tertiary)" }}
               >
-                ENDEREÇO PÚBLICO
+                ENDEREÃ‡O PÃšBLICO
               </p>
               <p
                 className="text-sm font-bold truncate"
@@ -180,10 +180,10 @@ export default async function SettingsPage() {
               Convide recepcionistas e barbeiros para acessar o sistema
             </p>
           </div>
-          <span style={{ color: "var(--text-tertiary)" }}>?</span>
+          <span style={{ color: "var(--text-tertiary)" }}>â†’</span>
         </a>
 
-        {/* Accordion de configurações */}
+        {/* Accordion de configuraÃ§Ãµes */}
         <SettingsAccordion
           user={{
             name: user.name ?? "",

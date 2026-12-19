@@ -24,8 +24,8 @@ type RelatorioData = Awaited<ReturnType<typeof getRelatorioData>>;
 
 const PERIODOS: { value: PeriodoFiltro; label: string }[] = [
   { value: "semana", label: "Esta semana" },
-  { value: "mes", label: "Este mês" },
-  { value: "mes_anterior", label: "Mês anterior" },
+  { value: "mes", label: "Este mÃªs" },
+  { value: "mes_anterior", label: "MÃªs anterior" },
   { value: "ano", label: "Este ano" },
 ];
 
@@ -36,7 +36,7 @@ function fmt(centavos: number) {
   });
 }
 
-// -- Gráfico de barras SVG puro ------------------------------------------------
+// -- GrÃ¡fico de barras SVG puro ------------------------------------------------
 function GraficoBarras({
   dados,
 }: {
@@ -70,8 +70,8 @@ function GraficoBarras({
     valor: Math.round(maxValor * frac),
   }));
 
-  // Cores via currentColor não funcionam bem em SVG inline — usamos
-  // variáveis CSS como string literal pois SVG aceita var() em fill/stroke
+  // Cores via currentColor nÃ£o funcionam bem em SVG inline â€” usamos
+  // variÃ¡veis CSS como string literal pois SVG aceita var() em fill/stroke
   return (
     <div className="w-full overflow-x-auto">
       <svg
@@ -159,13 +159,13 @@ function GraficoBarras({
   );
 }
 
-// -- Exportação de relatórios (Excel/CSV) — só owner ---------------------------
+// -- ExportaÃ§Ã£o de relatÃ³rios (Excel/CSV) â€” sÃ³ owner ---------------------------
 
 type TipoOption = { value: TipoRelatorioExport; label: string; temPeriodo: boolean };
 
 const TIPOS_RELATORIO: TipoOption[] = [
   { value: "faturamento", label: "Faturamento", temPeriodo: true },
-  { value: "comissoes", label: "Comissões", temPeriodo: true },
+  { value: "comissoes", label: "ComissÃµes", temPeriodo: true },
   { value: "comandas", label: "Comandas", temPeriodo: true },
   { value: "clientes", label: "Clientes", temPeriodo: false },
   { value: "assinaturas", label: "Assinaturas", temPeriodo: false },
@@ -246,7 +246,7 @@ function ExportSection() {
     setErro(null);
 
     if (tipoAtual.temPeriodo && preset === "custom" && (!customFrom || !customTo)) {
-      setErro("Selecione as datas de início e fim.");
+      setErro("Selecione as datas de inÃ­cio e fim.");
       return;
     }
 
@@ -258,7 +258,7 @@ function ExportSection() {
         const resultado = await exportRelatorio({ tipo, formato, periodo });
         downloadBase64File(resultado.filename, resultado.mimeType, resultado.base64);
       } catch {
-        setErro("Não foi possível gerar o arquivo. Tente novamente.");
+        setErro("NÃ£o foi possÃ­vel gerar o arquivo. Tente novamente.");
       }
     });
   }
@@ -276,12 +276,12 @@ function ExportSection() {
         className="text-sm font-semibold uppercase tracking-wider mb-4"
         style={{ color: "var(--text-secondary)" }}
       >
-        Exportar relatório
+        Exportar relatÃ³rio
       </h3>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
         <Select
-          label="Tipo de relatório"
+          label="Tipo de relatÃ³rio"
           value={tipo}
           onChange={(e) => setTipo(e.target.value as TipoRelatorioExport)}
         >
@@ -294,12 +294,12 @@ function ExportSection() {
 
         {tipoAtual.temPeriodo && (
           <Select
-            label="Período"
+            label="PerÃ­odo"
             value={preset}
             onChange={(e) => setPreset(e.target.value as PeriodoPreset)}
           >
             <option value="semana">Esta semana</option>
-            <option value="mes">Este mês</option>
+            <option value="mes">Este mÃªs</option>
             <option value="ano">Este ano</option>
             <option value="custom">Personalizado</option>
           </Select>
@@ -322,7 +322,7 @@ function ExportSection() {
               className="text-xs uppercase tracking-wide mb-1.5"
               style={{ color: "var(--text-tertiary)" }}
             >
-              Até
+              AtÃ©
             </p>
             <DatePicker value={customTo} onChange={setCustomTo} />
           </div>
@@ -401,7 +401,7 @@ export function RelatoriosClient({
 
   return (
     <div className="space-y-8">
-      {/* -- Filtro de período -- */}
+      {/* -- Filtro de perÃ­odo -- */}
       <div className="flex flex-wrap gap-2">
         {PERIODOS.map((p) => (
           <button
@@ -435,7 +435,7 @@ export function RelatoriosClient({
         )}
       </div>
 
-      {/* -- Título do período -- */}
+      {/* -- TÃ­tulo do perÃ­odo -- */}
       <div>
         <h2
           className="text-xl font-semibold"
@@ -444,7 +444,7 @@ export function RelatoriosClient({
           {periodoLabel}
         </h2>
         <p className="text-sm mt-0.5" style={{ color: "var(--text-tertiary)" }}>
-          Relatório baseado em comandas fechadas
+          RelatÃ³rio baseado em comandas fechadas
         </p>
       </div>
 
@@ -463,7 +463,7 @@ export function RelatoriosClient({
           cor="var(--color-gold)"
         />
         <KpiCard
-          titulo="Ticket Médio"
+          titulo="Ticket MÃ©dio"
           valor={fmt(kpis.ticketMedio)}
           sub="por comanda"
           cor="var(--color-primary)"
@@ -471,12 +471,12 @@ export function RelatoriosClient({
         <KpiCard
           titulo="Clientes"
           valor={String(kpis.clientesUnicos)}
-          sub="nomes únicos"
+          sub="nomes Ãºnicos"
           cor="var(--text-secondary)"
         />
       </div>
 
-      {/* -- Gráfico de evolução -- */}
+      {/* -- GrÃ¡fico de evoluÃ§Ã£o -- */}
       <div
         style={{
           backgroundColor: "var(--bg-card)",
@@ -489,21 +489,21 @@ export function RelatoriosClient({
           className="text-sm font-semibold uppercase tracking-wider mb-4"
           style={{ color: "var(--text-secondary)" }}
         >
-          Evolução de faturamento
+          EvoluÃ§Ã£o de faturamento
         </h3>
         {evolucao.every((e) => e.totalInCents === 0) ? (
           <p
             className="text-sm text-center py-8"
             style={{ color: "var(--text-tertiary)" }}
           >
-            Nenhuma comanda fechada neste período
+            Nenhuma comanda fechada neste perÃ­odo
           </p>
         ) : (
           <GraficoBarras dados={evolucao} />
         )}
       </div>
 
-      {/* -- Pacotes (seção separada — NÃO somada ao faturamento de comandas) -- */}
+      {/* -- Pacotes (seÃ§Ã£o separada â€” NÃƒO somada ao faturamento de comandas) -- */}
       <div>
         <h3
           className="text-sm font-semibold uppercase tracking-wider mb-4"
@@ -523,7 +523,7 @@ export function RelatoriosClient({
             cor="var(--color-gold)"
           />
           <KpiCard
-            titulo="Recebido no período"
+            titulo="Recebido no perÃ­odo"
             valor={fmt(pacotes.receitaPeriodoInCents)}
             sub={`${pacotes.receitaPeriodoCount} ${
               pacotes.receitaPeriodoCount === 1
@@ -534,27 +534,27 @@ export function RelatoriosClient({
           />
         </div>
         <p className="text-xs mt-2" style={{ color: "var(--text-tertiary)" }}>
-          Receita reconhecida na data do pagamento. &quot;A receber&quot; é o
-          total pendente atual (independe do período); &quot;Recebido no
-          período&quot; segue o filtro acima. Não incluído no faturamento de
+          Receita reconhecida na data do pagamento. &quot;A receber&quot; Ã© o
+          total pendente atual (independe do perÃ­odo); &quot;Recebido no
+          perÃ­odo&quot; segue o filtro acima. NÃ£o incluÃ­do no faturamento de
           comandas.
         </p>
       </div>
 
-      {/* -- Grid: Serviços + Métodos de pagamento -- */}
+      {/* -- Grid: ServiÃ§os + MÃ©todos de pagamento -- */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <TabelaSimples
-          titulo="Serviços mais realizados"
-          colunas={["Serviço", "Qtd", "Total"]}
+          titulo="ServiÃ§os mais realizados"
+          colunas={["ServiÃ§o", "Qtd", "Total"]}
           linhas={topServicos.map((s) => [
             s.nome,
             String(s.quantidade),
             fmt(s.totalInCents),
           ])}
-          vazio="Nenhum serviço realizado neste período"
+          vazio="Nenhum serviÃ§o realizado neste perÃ­odo"
         />
 
-        {/* Métodos de pagamento */}
+        {/* MÃ©todos de pagamento */}
         <div
           style={{
             backgroundColor: "var(--bg-card)",
@@ -567,7 +567,7 @@ export function RelatoriosClient({
             className="text-sm font-semibold uppercase tracking-wider mb-4"
             style={{ color: "var(--text-secondary)" }}
           >
-            Métodos de pagamento
+            MÃ©todos de pagamento
           </h3>
           {pagamentos.length === 0 ? (
             <p className="text-sm" style={{ color: "var(--text-tertiary)" }}>
@@ -633,11 +633,11 @@ export function RelatoriosClient({
         />
       )}
 
-      {/* -- Ranking de barbeiros (só owner) -- */}
+      {/* -- Ranking de barbeiros (sÃ³ owner) -- */}
       {role === "admin" && rankingBarbeiros.length > 0 && (
         <TabelaSimples
           titulo="Ranking de barbeiros"
-          colunas={["Barbeiro", "Comandas", "Faturamento", "Comissões"]}
+          colunas={["Barbeiro", "Comandas", "Faturamento", "ComissÃµes"]}
           linhas={rankingBarbeiros.map((b, i) => [
             <span className="inline-flex items-center gap-1.5">
               {i === 0 && <Award size={14} className="text-yellow-500" />}
@@ -653,7 +653,7 @@ export function RelatoriosClient({
         />
       )}
 
-      {/* -- Exportação — dado agregado sensível, só owner -- */}
+      {/* -- ExportaÃ§Ã£o â€” dado agregado sensÃ­vel, sÃ³ owner -- */}
       {role === "admin" && <ExportSection />}
     </div>
   );

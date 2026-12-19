@@ -17,12 +17,12 @@ export async function getComissoesData(
   return _getComissoesData(periodo, professionalId);
 }
 
-// --- RECALCULAR COMISS’ES PENDENTES ------------------------------------------
-// Recalcula commissionValue de ComandaItems de comandas j· fechadas que ainda
-// est„o com commissionValue null (nunca calculados, ou calculados quando a
-// comiss„o do profissional estava desligada/sem percentual definido).
-// Itens que j· tÍm commissionValue preenchido NUNCA s„o alterados ó preserva
-// histÛrico de comissıes j· contabilizadas com um percentual anterior.
+// --- RECALCULAR COMISS√ïES PENDENTES ------------------------------------------
+// Recalcula commissionValue de ComandaItems de comandas j√° fechadas que ainda
+// est√£o com commissionValue null (nunca calculados, ou calculados quando a
+// comiss√£o do profissional estava desligada/sem percentual definido).
+// Itens que j√° t√™m commissionValue preenchido NUNCA s√£o alterados ‚Äî preserva
+// hist√≥rico de comiss√µes j√° contabilizadas com um percentual anterior.
 
 export async function recalcularComissoesPendentes(
   professionalId: string,
@@ -32,7 +32,7 @@ export async function recalcularComissoesPendentes(
   const targetProfessional = await db.professional.findFirst({
     where: { id: professionalId, barbershopId: membership.barbershopId },
   });
-  if (!targetProfessional) throw new Error("Profissional n„o encontrado.");
+  if (!targetProfessional) throw new Error("Profissional n√£o encontrado.");
 
   const itemsParaRecalcular = await db.comandaItem.findMany({
     where: {
@@ -45,7 +45,7 @@ export async function recalcularComissoesPendentes(
     },
   });
 
-  // PrÈ-carregar overrides (sem N+1 no loop)
+  // Pr√©-carregar overrides (sem N+1 no loop)
   const [svcComms, prodComms] = await Promise.all([
     db.professionalServiceCommission.findMany({
       where: { professionalId },
@@ -116,7 +116,7 @@ export async function recalcularComissoesPendentes(
 }
 
 // --- BUSCAR OVERRIDES POR ITEM ------------------------------------------------
-// Retorna todos os serviÁos/produtos ativos da barbearia, com override se existir.
+// Retorna todos os servi√ßos/produtos ativos da barbearia, com override se existir.
 
 export async function getProfessionalItemCommissions(professionalId: string): Promise<{
   services: { id: string; name: string; override: number | null }[];
@@ -177,14 +177,14 @@ export async function updateProfessionalItemCommissions(
   overrides: { type: "service" | "product"; itemId: string; commissionPct: number | null }[],
 ): Promise<void> {
   const membership = await requireRole("admin");
-  // Gate de mÛdulo (endpoint de escrita): hard-stop via throw, padr„o do clube.
+  // Gate de m√≥dulo (endpoint de escrita): hard-stop via throw, padr√£o do clube.
   await requireModuleAccess(membership.barbershopId, "comissoes");
 
   const prof = await db.professional.findFirst({
     where: { id: professionalId, barbershopId: membership.barbershopId },
     select: { id: true },
   });
-  if (!prof) throw new Error("Profissional n„o encontrado.");
+  if (!prof) throw new Error("Profissional n√£o encontrado.");
 
   await db.$transaction(async (tx) => {
     for (const override of overrides) {

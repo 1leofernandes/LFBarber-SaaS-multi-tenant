@@ -36,7 +36,7 @@ export type CreatePlanInput = {
 export type UpdatePlanInput = CreatePlanInput & { planId: string };
 
 // ---------------------------------------------------------------------------
-// getClubData — leitura (sem requireClubEnabled: owner vê mesmo com flag off)
+// getClubData â€” leitura (sem requireClubEnabled: owner vÃª mesmo com flag off)
 // ---------------------------------------------------------------------------
 
 export async function getClubData() {
@@ -73,7 +73,7 @@ export async function createPlan(input: CreatePlanInput) {
   const { barbershopId } = await requireRole(["admin"]);
   await requireClubEnabled(barbershopId);
 
-  // Validações
+  // ValidaÃ§Ãµes
   if (!input.name.trim()) return { error: "Nome do plano e obrigatorio." };
   if (input.priceInCents <= 0) return { error: "Preco deve ser maior que zero." };
   if (!input.items.length) return { error: "O plano deve ter ao menos um servico incluido." };
@@ -140,7 +140,7 @@ export async function createPlan(input: CreatePlanInput) {
 }
 
 // ---------------------------------------------------------------------------
-// updatePlan — substitui items e productDiscounts por completo (delete+insert)
+// updatePlan â€” substitui items e productDiscounts por completo (delete+insert)
 // ---------------------------------------------------------------------------
 
 export async function updatePlan(input: UpdatePlanInput) {
@@ -187,7 +187,7 @@ export async function updatePlan(input: UpdatePlanInput) {
       },
     });
 
-    // Substituição completa de items
+    // SubstituiÃ§Ã£o completa de items
     await tx.subscriptionPlanItem.deleteMany({ where: { planId: input.planId } });
     if (input.items.length) {
       await tx.subscriptionPlanItem.createMany({
@@ -203,7 +203,7 @@ export async function updatePlan(input: UpdatePlanInput) {
       });
     }
 
-    // Substituição completa de descontos
+    // SubstituiÃ§Ã£o completa de descontos
     await tx.subscriptionPlanProductDiscount.deleteMany({ where: { planId: input.planId } });
     if (input.productDiscounts.length) {
       await tx.subscriptionPlanProductDiscount.createMany({
@@ -316,7 +316,7 @@ export async function connectClubAccount(input: ConnectClubAccountInput) {
 }
 
 // ---------------------------------------------------------------------------
-// getAssinantes — leitura para o dashboard de assinantes
+// getAssinantes â€” leitura para o dashboard de assinantes
 // ---------------------------------------------------------------------------
 
 export async function getAssinantes() {

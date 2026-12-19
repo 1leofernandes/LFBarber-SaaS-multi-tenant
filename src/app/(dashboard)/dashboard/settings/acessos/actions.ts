@@ -30,7 +30,7 @@ export async function createInvitationAction(
 
   const email = input.email.trim().toLowerCase();
   if (!email || !email.includes("@")) {
-    return { success: false, error: "E-mail inválido." };
+    return { success: false, error: "E-mail invÃ¡lido." };
   }
 
   if (input.role === "barber" && !input.professionalId) {
@@ -52,7 +52,7 @@ export async function createInvitationAction(
   if (existingMember && existingMember.memberships.length > 0) {
     return {
       success: false,
-      error: "Este e-mail já é membro ativo desta barbearia.",
+      error: "Este e-mail jÃ¡ Ã© membro ativo desta barbearia.",
     };
   }
 
@@ -69,7 +69,7 @@ export async function createInvitationAction(
     return {
       success: false,
       error:
-        "Já existe um convite pendente para este e-mail. Aguarde o aceite ou revogue o convite anterior.",
+        "JÃ¡ existe um convite pendente para este e-mail. Aguarde o aceite ou revogue o convite anterior.",
     };
   }
 
@@ -77,7 +77,7 @@ export async function createInvitationAction(
   if (!canAdd.allowed) {
     return {
       success: false,
-      error: `Limite de membros do seu plano atingido (${canAdd.current}/${canAdd.limit}). Faça upgrade para adicionar mais pessoas.`,
+      error: `Limite de membros do seu plano atingido (${canAdd.current}/${canAdd.limit}). FaÃ§a upgrade para adicionar mais pessoas.`,
     };
   }
 
@@ -93,7 +93,7 @@ export async function createInvitationAction(
     if (professionalAlreadyLinked) {
       return {
         success: false,
-        error: "Este profissional já possui um login vinculado.",
+        error: "Este profissional jÃ¡ possui um login vinculado.",
       };
     }
   }
@@ -104,7 +104,7 @@ export async function createInvitationAction(
   });
 
   if (!barbershop) {
-    return { success: false, error: "Barbearia não encontrada." };
+    return { success: false, error: "Barbearia nÃ£o encontrada." };
   }
 
   const token = randomUUID();
@@ -135,7 +135,7 @@ export async function createInvitationAction(
   return { success: true, message: `Convite enviado para ${email}.` };
 }
 
-// --- Revogar acesso (membro já aceito) -----------------------------------------
+// --- Revogar acesso (membro jÃ¡ aceito) -----------------------------------------
 
 export async function revokeMembershipAction(
   membershipId: string,
@@ -150,13 +150,13 @@ export async function revokeMembershipAction(
   });
 
   if (!target) {
-    return { success: false, error: "Membro não encontrado." };
+    return { success: false, error: "Membro nÃ£o encontrado." };
   }
 
   if (target.role === MemberRole.admin) {
     return {
       success: false,
-      error: "Não é possível revogar o acesso do dono.",
+      error: "NÃ£o Ã© possÃ­vel revogar o acesso do dono.",
     };
   }
 
@@ -184,13 +184,13 @@ export async function revokeInvitationAction(
   });
 
   if (!invitation) {
-    return { success: false, error: "Convite não encontrado." };
+    return { success: false, error: "Convite nÃ£o encontrado." };
   }
 
   if (invitation.status !== InvitationStatus.pending) {
     return {
       success: false,
-      error: "Este convite não está mais pendente.",
+      error: "Este convite nÃ£o estÃ¡ mais pendente.",
     };
   }
 
@@ -218,7 +218,7 @@ export async function resendInvitationAction(
   });
 
   if (!invitation) {
-    return { success: false, error: "Convite não encontrado." };
+    return { success: false, error: "Convite nÃ£o encontrado." };
   }
 
   const barbershop = await db.barbershop.findUnique({
@@ -227,7 +227,7 @@ export async function resendInvitationAction(
   });
 
   if (!barbershop) {
-    return { success: false, error: "Barbearia não encontrada." };
+    return { success: false, error: "Barbearia nÃ£o encontrada." };
   }
 
   const newToken = randomUUID();
@@ -286,21 +286,21 @@ export async function getAcessosData() {
     }),
   ]);
 
-  // IDs de profissionais que já têm membership ativo (com professionalId preenchido)
+  // IDs de profissionais que jÃ¡ tÃªm membership ativo (com professionalId preenchido)
   const linkedProfessionalIds = new Set(
     members
       .map((m) => m.professionalId)
       .filter((id): id is string => id !== null),
   );
 
-  // Também exclui profissionais com convite pendente
+  // TambÃ©m exclui profissionais com convite pendente
   const invitedProfessionalIds = new Set(
     pendingInvitations
       .map((i) => i.professionalId)
       .filter((id): id is string => id !== null),
   );
 
-  // Profissionais disponíveis = sem membership ativo E sem convite pendente
+  // Profissionais disponÃ­veis = sem membership ativo E sem convite pendente
   const professionals = allProfessionals.filter(
     (p) =>
       !linkedProfessionalIds.has(p.id) && !invitedProfessionalIds.has(p.id),

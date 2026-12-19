@@ -92,7 +92,7 @@ export async function getClientesSumidos(
 }
 
 // ---------------------------------------------
-// ANIVERSARIANTES DO M S
+// ANIVERSARIANTES DO M√äS
 // ---------------------------------------------
 
 export async function getAniversariantes(): Promise<Aniversariante[]> {
@@ -102,7 +102,7 @@ export async function getAniversariantes(): Promise<Aniversariante[]> {
   const mesAtual = new Date().getMonth() + 1;
 
   // IMPORTANTE: colunas sem @map() no schema ficam em camelCase no banco.
-  // "birthDate" (n„o birth_date), "barbershopId" (n„o barbershop_id), etc.
+  // "birthDate" (n√£o birth_date), "barbershopId" (n√£o barbershop_id), etc.
   // Apenas a TABELA usa snake_case via @@map("clients").
   type RawCliente = {
     id: string;

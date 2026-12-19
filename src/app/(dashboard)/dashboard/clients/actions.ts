@@ -90,7 +90,7 @@ export async function toggleClientBlock(clientId: string) {
   const client = await db.client.findFirst({
     where: { id: clientId, ...scope },
   });
-  if (!client) throw new Error("Cliente não encontrado.");
+  if (!client) throw new Error("Cliente nÃ£o encontrado.");
 
   await db.client.update({
     where: { id: clientId },
@@ -107,7 +107,7 @@ export async function updateClientNotes(clientId: string, notes: string) {
   const client = await db.client.findFirst({
     where: { id: clientId, ...scope },
   });
-  if (!client) throw new Error("Cliente não encontrado.");
+  if (!client) throw new Error("Cliente nÃ£o encontrado.");
 
   await db.client.update({
     where: { id: clientId },
@@ -150,15 +150,15 @@ export async function createClient(data: {
 }) {
   const membership = await requireMembership();
 
-  // Normaliza telefone: só dígitos
+  // Normaliza telefone: sÃ³ dÃ­gitos
   const phone = data.phone.replace(/\D/g, "");
-  if (!phone) throw new Error("Telefone inválido.");
+  if (!phone) throw new Error("Telefone invÃ¡lido.");
 
   // Verifica duplicata por telefone dentro da barbearia
   const existing = await db.client.findFirst({
     where: { barbershopId: membership.barbershopId, phone },
   });
-  if (existing) throw new Error("Já existe um cliente com esse telefone.");
+  if (existing) throw new Error("JÃ¡ existe um cliente com esse telefone.");
 
   await db.client.create({
     data: {
@@ -209,10 +209,10 @@ export async function updateClient(
   const client = await db.client.findFirst({
     where: { id: clientId, ...scope },
   });
-  if (!client) return { success: false, error: "Cliente não encontrado." };
+  if (!client) return { success: false, error: "Cliente nÃ£o encontrado." };
 
   const phone = data.phone.replace(/\D/g, "");
-  if (!phone) return { success: false, error: "Telefone inválido." };
+  if (!phone) return { success: false, error: "Telefone invÃ¡lido." };
 
   const duplicate = await db.client.findFirst({
     where: {
@@ -224,7 +224,7 @@ export async function updateClient(
   if (duplicate)
     return {
       success: false,
-      error: "Já existe um cliente com esse telefone.",
+      error: "JÃ¡ existe um cliente com esse telefone.",
     };
 
   await db.client.update({
@@ -247,14 +247,14 @@ export async function updateClient(
   return { success: true };
 }
 
-// --- LGPD — DIREITOS DO TITULAR (LIVO-003) ------------------------------------
+// --- LGPD â€” DIREITOS DO TITULAR (LIVO-003) ------------------------------------
 // anonymizeClient/exportClientData operam EXCLUSIVAMENTE sobre o titular
 // (Client) e os snapshots de nome/telefone/e-mail que ele deixou em
-// Appointment/Comanda. Nunca tocam WaitlistLead (regra inviolável — leads da
-// waitlist nunca são deletados/alterados por aqui) nem o registro Barbershop.
-// A isenção de planStatus=lifetime (TX Barbearia) é sobre a BARBEARIA nunca
-// ser bloqueada/cobrada — não tem relação com o direito de um cliente pedir a
-// remoção dos próprios dados, então não há (e não deve haver) guard de
+// Appointment/Comanda. Nunca tocam WaitlistLead (regra inviolÃ¡vel â€” leads da
+// waitlist nunca sÃ£o deletados/alterados por aqui) nem o registro Barbershop.
+// A isenÃ§Ã£o de planStatus=lifetime (TX Barbearia) Ã© sobre a BARBEARIA nunca
+// ser bloqueada/cobrada â€” nÃ£o tem relaÃ§Ã£o com o direito de um cliente pedir a
+// remoÃ§Ã£o dos prÃ³prios dados, entÃ£o nÃ£o hÃ¡ (e nÃ£o deve haver) guard de
 // lifetime aqui.
 
 export async function anonymizeClient(
@@ -264,25 +264,25 @@ export async function anonymizeClient(
   const membership = await requireRole("admin");
 
   // Nunca confiar no barbershopId informado isoladamente: precisa bater com a
-  // barbearia da sessão autenticada, senão um owner de outra conta poderia
+  // barbearia da sessÃ£o autenticada, senÃ£o um owner de outra conta poderia
   // anonimizar cliente de terceiros.
   if (membership.barbershopId !== barbershopId) {
-    return { error: "Cliente não encontrado." };
+    return { error: "Cliente nÃ£o encontrado." };
   }
 
   const client = await db.client.findFirst({
     where: { id: clientId, barbershopId },
     select: { id: true },
   });
-  if (!client) return { error: "Cliente não encontrado." };
+  if (!client) return { error: "Cliente nÃ£o encontrado." };
 
   await db.$transaction(async (tx) => {
     await tx.client.update({
       where: { id: clientId },
       data: {
-        // phone é obrigatório e único junto com barbershopId no schema — não
-        // pode virar null. Usamos um placeholder determinístico por clientId
-        // para nunca colidir com o unique constraint entre anonimizações.
+        // phone Ã© obrigatÃ³rio e Ãºnico junto com barbershopId no schema â€” nÃ£o
+        // pode virar null. Usamos um placeholder determinÃ­stico por clientId
+        // para nunca colidir com o unique constraint entre anonimizaÃ§Ãµes.
         name: ANONYMIZED_NAME,
         phone: `anonimizado-${clientId}`,
         email: null,
@@ -331,13 +331,13 @@ export async function exportClientData(
   const membership = await requireRole("admin");
 
   if (membership.barbershopId !== barbershopId) {
-    return { error: "Cliente não encontrado." };
+    return { error: "Cliente nÃ£o encontrado." };
   }
 
   const client = await db.client.findFirst({
     where: { id: clientId, barbershopId },
   });
-  if (!client) return { error: "Cliente não encontrado." };
+  if (!client) return { error: "Cliente nÃ£o encontrado." };
 
   const [appointments, comandas, subscriptions, packages] = await Promise.all([
     db.appointment.findMany({

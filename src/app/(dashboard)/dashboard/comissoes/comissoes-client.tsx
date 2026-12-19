@@ -27,8 +27,8 @@ import {
 import { updateMembershipComissao } from "../settings/actions";
 
 type Profissional = { id: string; name: string };
-// Comiss„o agora vive em Professional ó membershipRole indica se essa pessoa
-// È a dona da barbearia (sem comiss„o configur·vel) ou null (sem login ainda).
+// Comiss√£o agora vive em Professional ‚Äî membershipRole indica se essa pessoa
+// √© a dona da barbearia (sem comiss√£o configur√°vel) ou null (sem login ainda).
 type ProfessionalCommission = {
   id: string;
   name: string;
@@ -53,10 +53,10 @@ type Props = {
 };
 
 const PERIODOS = [
-  { value: "mes_atual", label: "Este mÍs" },
-  { value: "mes_anterior", label: "MÍs anterior" },
-  { value: "ultimos_30", label: "⁄ltimos 30 dias" },
-  { value: "ultimos_90", label: "⁄ltimos 90 dias" },
+  { value: "mes_atual", label: "Este m√™s" },
+  { value: "mes_anterior", label: "M√™s anterior" },
+  { value: "ultimos_30", label: "√öltimos 30 dias" },
+  { value: "ultimos_90", label: "√öltimos 90 dias" },
 ] as const;
 type Periodo = (typeof PERIODOS)[number]["value"];
 
@@ -180,11 +180,11 @@ export function ComissoesClient({
       fecharEdit();
       if (resultado.atualizados > 0) {
         toast(
-          `Comiss„o salva! ${resultado.atualizados} atendimento${resultado.atualizados !== 1 ? "s" : ""} anterior${resultado.atualizados !== 1 ? "es" : ""} foram recalculados.`,
+          `Comiss√£o salva! ${resultado.atualizados} atendimento${resultado.atualizados !== 1 ? "s" : ""} anterior${resultado.atualizados !== 1 ? "es" : ""} foram recalculados.`,
           "success",
         );
       } else {
-        toast("Comiss„o salva com sucesso.", "success");
+        toast("Comiss√£o salva com sucesso.", "success");
       }
       buscarDados(periodo, filtroProf);
     } catch (e: unknown) {
@@ -224,35 +224,35 @@ export function ComissoesClient({
     (s, r) => s + r.totalFaturamento,
     0,
   );
-  // Barbeiro nunca vÍ faturamento (R$) ó nem nos KPIs nem na coluna da tabela.
+  // Barbeiro nunca v√™ faturamento (R$) ‚Äî nem nos KPIs nem na coluna da tabela.
   const showFaturamento = role !== MemberRole.barber;
-  // O dono (owner) agora tambÈm È configur·vel, no mesmo fluxo dos colaboradores.
+  // O dono (owner) agora tamb√©m √© configur√°vel, no mesmo fluxo dos colaboradores.
   // Mantemos a lista com todos os profissionais ativos da barbearia.
   const profissionaisComissionaveis = professionalsComPct;
 
   return (
     <div className="p-6 space-y-6">
-      {/* CabeÁalho */}
+      {/* Cabe√ßalho */}
       <div className="flex items-center justify-between">
         <div>
           <h1
             className="text-2xl font-bold"
             style={{ color: "var(--text-primary)" }}
           >
-            Comissıes
+            Comiss√µes
           </h1>
           <p
             className="text-sm mt-1"
             style={{ color: "var(--text-secondary)" }}
           >
             {role === MemberRole.barber
-              ? "Suas comissıes por perÌodo"
-              : "Comissıes por profissional"}
+              ? "Suas comiss√µes por per√≠odo"
+              : "Comiss√µes por profissional"}
           </p>
           <ContextualHint
             hintKey="comissoes-rateio"
-            title="Como funciona o rateio de comiss„o"
-            text="Aqui vocÍ vÍ quanto cada profissional recebeu de comiss„o no perÌodo selecionado. … autom·tico: o sistema j· calcula a partir da comiss„o configurada para cada um."
+            title="Como funciona o rateio de comiss√£o"
+            text="Aqui voc√™ v√™ quanto cada profissional recebeu de comiss√£o no per√≠odo selecionado. √â autom√°tico: o sistema j√° calcula a partir da comiss√£o configurada para cada um."
           />
         </div>
       </div>
@@ -311,38 +311,38 @@ export function ComissoesClient({
         {(role === MemberRole.barber
           ? [
               {
-                label: "Total de Comissıes",
+                label: "Total de Comiss√µes",
                 value: fmt(totalGeral),
                 color: "var(--color-gold)",
               },
               {
-                label: "Meus serviÁos (mÍs)",
+                label: "Meus servi√ßos (m√™s)",
                 value: meusServicosCount.toString(),
                 color: "var(--text-primary)",
               },
               {
-                label: "Meus produtos (mÍs)",
+                label: "Meus produtos (m√™s)",
                 value: meusProdutosCount.toString(),
                 color: "var(--text-primary)",
               },
             ]
           : [
               {
-                label: "Total de Comissıes",
+                label: "Total de Comiss√µes",
                 value: fmt(totalGeral),
                 color: "var(--color-gold)",
               },
               {
-                label: "Faturamento PerÌodo",
+                label: "Faturamento Per√≠odo",
                 value: fmt(totalFaturamento),
                 color: "var(--text-primary)",
               },
               {
-                label: "% MÈdio sobre fat.",
+                label: "% M√©dio sobre fat.",
                 value:
                   totalFaturamento > 0
                     ? ((totalGeral / totalFaturamento) * 100).toFixed(1) + "%"
-                    : "ó",
+                    : "‚Äî",
                 color: "var(--text-primary)",
               },
             ]
@@ -373,8 +373,8 @@ export function ComissoesClient({
         <LoadingState />
       ) : resumoFiltrado.length === 0 ? (
         <EmptyState
-          title="Nenhuma comiss„o no perÌodo"
-          description="Feche comandas com profissionais que tÍm comiss„o ativa."
+          title="Nenhuma comiss√£o no per√≠odo"
+          description="Feche comandas com profissionais que t√™m comiss√£o ativa."
         />
       ) : (
         <div
@@ -391,9 +391,9 @@ export function ComissoesClient({
                   "Profissional",
                   "Comandas",
                   ...(showFaturamento ? ["Faturamento"] : []),
-                  "Com. ServiÁos",
+                  "Com. Servi√ßos",
                   "Com. Produtos",
-                  "Total Comiss„o",
+                  "Total Comiss√£o",
                 ].map((h, i) => (
                   <TableHead
                     key={h}
@@ -425,7 +425,7 @@ export function ComissoesClient({
                       <span>{r.professionalName}</span>
                       {semComissao && (
                         <span
-                          title="Configure o percentual de comiss„o para que os atendimentos deste profissional gerem comiss„o"
+                          title="Configure o percentual de comiss√£o para que os atendimentos deste profissional gerem comiss√£o"
                           style={{
                             display: "inline-flex",
                             alignItems: "center",
@@ -439,7 +439,7 @@ export function ComissoesClient({
                           }}
                         >
                           <AlertTriangle size={11} />
-                          Sem comiss„o configurada
+                          Sem comiss√£o configurada
                         </span>
                       )}
                     </div>
@@ -458,7 +458,7 @@ export function ComissoesClient({
                         {fmt(r.totalComissaoServicos)}
                       </span>
                     ) : (
-                      <span style={{ color: "var(--text-tertiary)" }}>ó</span>
+                      <span style={{ color: "var(--text-tertiary)" }}>‚Äî</span>
                     )}
                   </TableCell>
                   <TableCell align="right" style={{ padding: "16px" }}>
@@ -467,7 +467,7 @@ export function ComissoesClient({
                         {fmt(r.totalComissaoProdutos)}
                       </span>
                     ) : (
-                      <span style={{ color: "var(--text-tertiary)" }}>ó</span>
+                      <span style={{ color: "var(--text-tertiary)" }}>‚Äî</span>
                     )}
                   </TableCell>
                   <TableCell
@@ -479,7 +479,7 @@ export function ComissoesClient({
                         {fmt(r.totalComissao)}
                       </span>
                     ) : (
-                      <span style={{ color: "var(--text-tertiary)" }}>ó</span>
+                      <span style={{ color: "var(--text-tertiary)" }}>‚Äî</span>
                     )}
                   </TableCell>
                 </TableRow>
@@ -560,7 +560,7 @@ export function ComissoesClient({
             className="text-sm font-semibold mb-4"
             style={{ color: "var(--text-primary)" }}
           >
-            ConfiguraÁ„o de Comissıes por Barbeiro
+            Configura√ß√£o de Comiss√µes por Barbeiro
           </h2>
           <div className="space-y-3">
             {profissionaisComissionaveis.map((p) => (
@@ -581,16 +581,16 @@ export function ComissoesClient({
                     style={{ color: "var(--text-secondary)" }}
                   >
                     {p.commissionOnServices
-                      ? `ServiÁos: ${toNumber(p.commissionServicePct)}%`
+                      ? `Servi√ßos: ${toNumber(p.commissionServicePct)}%`
                       : p.hasServiceOverrides
-                        ? "ServiÁos: especÌficas por item"
-                        : "ServiÁos: sem comiss„o"}
-                    {" ∑ "}
+                        ? "Servi√ßos: espec√≠ficas por item"
+                        : "Servi√ßos: sem comiss√£o"}
+                    {" ¬∑ "}
                     {p.commissionOnProducts
                       ? `Produtos: ${toNumber(p.commissionProductPct)}%`
                       : p.hasProductOverrides
-                        ? "Produtos: especÌficas por item"
-                        : "Produtos: sem comiss„o"}
+                        ? "Produtos: espec√≠ficas por item"
+                        : "Produtos: sem comiss√£o"}
                   </p>
                 </div>
                 <button
@@ -621,8 +621,8 @@ export function ComissoesClient({
       <Modal
         open={!!editingProfessional}
         onClose={fecharEdit}
-        title={`Comiss„o ó ${editingProfessional?.name ?? ""}`}
-        description="Configure o percentual de comiss„o para cada tipo de item."
+        title={`Comiss√£o ‚Äî ${editingProfessional?.name ?? ""}`}
+        description="Configure o percentual de comiss√£o para cada tipo de item."
         size="sm"
       >
         {editingProfessional && (
@@ -639,7 +639,7 @@ export function ComissoesClient({
                   className="text-sm font-medium"
                   style={{ color: "var(--text-primary)" }}
                 >
-                  Comiss„o em ServiÁos
+                  Comiss√£o em Servi√ßos
                 </span>
               </label>
               {editOnServices && (
@@ -671,7 +671,7 @@ export function ComissoesClient({
                   className="text-sm font-medium"
                   style={{ color: "var(--text-primary)" }}
                 >
-                  Comiss„o em Produtos
+                  Comiss√£o em Produtos
                 </span>
               </label>
               {editOnProducts && (
@@ -691,7 +691,7 @@ export function ComissoesClient({
               )}
             </div>
 
-            {/* SeÁ„o expansÌvel: overrides por item */}
+            {/* Se√ß√£o expans√≠vel: overrides por item */}
             <div
               className="mb-5 rounded-lg overflow-hidden"
               style={{ border: "1px solid var(--border)" }}
@@ -711,7 +711,7 @@ export function ComissoesClient({
                   }
                 }}
               >
-                <span>Comissıes especÌficas por item</span>
+                <span>Comiss√µes espec√≠ficas por item</span>
                 <span
                   style={{
                     display: "inline-block",
@@ -719,7 +719,7 @@ export function ComissoesClient({
                     transform: itemCommExpanded ? "rotate(180deg)" : "rotate(0deg)",
                   }}
                 >
-                  ?
+                  ‚ñæ
                 </span>
               </button>
 
@@ -730,7 +730,7 @@ export function ComissoesClient({
                 >
                   {loadingItemComm ? (
                     <p className="text-sm text-center py-2" style={{ color: "var(--text-tertiary)" }}>
-                      CarregandoÖ
+                      Carregando‚Ä¶
                     </p>
                   ) : itemCommData ? (
                     <>
@@ -740,7 +740,7 @@ export function ComissoesClient({
                             className="text-xs font-semibold uppercase tracking-wide mb-2"
                             style={{ color: "var(--text-tertiary)" }}
                           >
-                            ServiÁos
+                            Servi√ßos
                           </p>
                           <div className="space-y-2">
                             {itemCommData.services.map((s) => (
@@ -754,7 +754,7 @@ export function ComissoesClient({
                                     min="0"
                                     max="100"
                                     step="0.5"
-                                    placeholder="padr„o"
+                                    placeholder="padr√£o"
                                     value={itemCommEdits[`svc:${s.id}`] ?? ""}
                                     onChange={(e) =>
                                       setItemCommEdits((prev) => ({
@@ -793,7 +793,7 @@ export function ComissoesClient({
                                     min="0"
                                     max="100"
                                     step="0.5"
-                                    placeholder="padr„o"
+                                    placeholder="padr√£o"
                                     value={itemCommEdits[`prd:${p.id}`] ?? ""}
                                     onChange={(e) =>
                                       setItemCommEdits((prev) => ({
@@ -813,7 +813,7 @@ export function ComissoesClient({
                       )}
 
                       <p className="text-xs" style={{ color: "var(--text-tertiary)" }}>
-                        Deixe em branco para usar a comiss„o padr„o configurada acima.
+                        Deixe em branco para usar a comiss√£o padr√£o configurada acima.
                       </p>
                     </>
                   ) : null}

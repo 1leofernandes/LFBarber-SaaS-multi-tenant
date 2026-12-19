@@ -2,7 +2,7 @@ import { requireRole } from "@/lib/permissions";
 import { getPackagesData } from "./actions";
 import { PacotesClient } from "./pacotes-client";
 
-export const metadata = { title: "Pacotes — LIVO" };
+export const metadata = { title: "Pacotes â€” LIVO" };
 
 export default async function PacotesPage() {
   await requireRole(["admin"]);

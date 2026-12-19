@@ -11,7 +11,7 @@ export default async function RelatoriosPage() {
 
   return (
     <div className="p-6 space-y-6">
-      {/* CabeÁalho */}
+      {/* Cabe√ßalho */}
       <div className="flex items-center gap-3">
         <div
           style={{
@@ -32,10 +32,10 @@ export default async function RelatoriosPage() {
             className="text-xl font-bold"
             style={{ color: "var(--text-primary)" }}
           >
-            RelatÛrios
+            Relat√≥rios
           </h1>
           <p className="text-sm" style={{ color: "var(--text-tertiary)" }}>
-            An·lise de faturamento, serviÁos e desempenho
+            An√°lise de faturamento, servi√ßos e desempenho
           </p>
         </div>
       </div>

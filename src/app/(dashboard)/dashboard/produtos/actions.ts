@@ -5,7 +5,7 @@ import { requireMembership, requireRole } from "@/lib/permissions";
 import { StockMovementReason } from "@prisma/client";
 import { revalidatePath } from "next/cache";
 
-// --- TIPOS PÚBLICOS --------------------------------------------------------
+// --- TIPOS PÃšBLICOS --------------------------------------------------------
 
 export type ProductWithCategory = {
   id: string;
@@ -51,7 +51,7 @@ export async function getCategories(): Promise<CategoryWithCount[]> {
 export async function createCategory(name: string) {
   const membership = await requireRole(["admin"]);
   const trimmed = name.trim();
-  if (!trimmed) throw new Error("Nome da categoria é obrigatório.");
+  if (!trimmed) throw new Error("Nome da categoria Ã© obrigatÃ³rio.");
 
   await db.productCategory.create({
     data: { name: trimmed, barbershopId: membership.barbershopId },
@@ -64,7 +64,7 @@ export async function createCategory(name: string) {
 export async function updateCategory(id: string, name: string) {
   const membership = await requireRole(["admin"]);
   const trimmed = name.trim();
-  if (!trimmed) throw new Error("Nome da categoria é obrigatório.");
+  if (!trimmed) throw new Error("Nome da categoria Ã© obrigatÃ³rio.");
 
   await db.productCategory.updateMany({
     where: { id, barbershopId: membership.barbershopId },
@@ -116,10 +116,10 @@ type CreateProductInput = {
 export async function createProduct(input: CreateProductInput) {
   const membership = await requireRole(["admin"]);
   const name = input.name.trim();
-  if (!name) throw new Error("Nome do produto é obrigatório.");
-  if (input.priceInCents < 0) throw new Error("Preço não pode ser negativo.");
+  if (!name) throw new Error("Nome do produto Ã© obrigatÃ³rio.");
+  if (input.priceInCents < 0) throw new Error("PreÃ§o nÃ£o pode ser negativo.");
   if (input.stockQuantity < 0)
-    throw new Error("Estoque não pode ser negativo.");
+    throw new Error("Estoque nÃ£o pode ser negativo.");
 
   const product = await db.product.create({
     data: {
@@ -134,7 +134,7 @@ export async function createProduct(input: CreateProductInput) {
     },
   });
 
-  // Registra movimentação inicial se veio com estoque
+  // Registra movimentaÃ§Ã£o inicial se veio com estoque
   if (input.stockQuantity > 0) {
     await db.stockMovement.create({
       data: {
@@ -165,7 +165,7 @@ type UpdateProductInput = {
 export async function updateProduct(input: UpdateProductInput) {
   const membership = await requireRole(["admin"]);
   const name = input.name.trim();
-  if (!name) throw new Error("Nome do produto é obrigatório.");
+  if (!name) throw new Error("Nome do produto Ã© obrigatÃ³rio.");
 
   await db.product.updateMany({
     where: { id: input.id, barbershopId: membership.barbershopId },
@@ -196,7 +196,7 @@ export async function toggleProductActive(id: string, isActive: boolean) {
   return { ok: true };
 }
 
-// --- MOVIMENTAÇÕES DE ESTOQUE ----------------------------------------------
+// --- MOVIMENTAÃ‡Ã•ES DE ESTOQUE ----------------------------------------------
 
 type AddStockInput = {
   productId: string;
@@ -207,18 +207,18 @@ type AddStockInput = {
 
 export async function addStockMovement(input: AddStockInput) {
   const membership = await requireRole(["admin"]);
-  if (input.quantity === 0) throw new Error("Quantidade não pode ser zero.");
+  if (input.quantity === 0) throw new Error("Quantidade nÃ£o pode ser zero.");
 
-  // Garante que o produto pertence à barbearia
+  // Garante que o produto pertence Ã  barbearia
   const product = await db.product.findFirst({
     where: { id: input.productId, barbershopId: membership.barbershopId },
     select: { id: true },
   });
-  if (!product) throw new Error("Produto não encontrado.");
+  if (!product) throw new Error("Produto nÃ£o encontrado.");
 
   await db.$transaction(async (tx) => {
-    // Ajuste atômico do estoque (evita TOCTOU com vendas concorrentes).
-    // input.quantity é sinalizado: positivo = entrada, negativo = saída.
+    // Ajuste atÃ´mico do estoque (evita TOCTOU com vendas concorrentes).
+    // input.quantity Ã© sinalizado: positivo = entrada, negativo = saÃ­da.
     if (input.quantity > 0) {
       await tx.product.update({
         where: { id: input.productId, barbershopId: membership.barbershopId },
@@ -259,11 +259,11 @@ export async function getStockMovements(
 ): Promise<StockMovementWithProduct[]> {
   const membership = await requireMembership();
 
-  // Garante que o produto pertence à barbearia
+  // Garante que o produto pertence Ã  barbearia
   const product = await db.product.findFirst({
     where: { id: productId, barbershopId: membership.barbershopId },
   });
-  if (!product) throw new Error("Produto não encontrado.");
+  if (!product) throw new Error("Produto nÃ£o encontrado.");
 
   return db.stockMovement.findMany({
     where: { productId },
