@@ -20,11 +20,25 @@ const USERS = {
   cliente: "cliente@gmail.com",
 } as const;
 
+const DEMO_SHOP_SLUG = "demo";
+
+/** Remove dados demo anteriores (barbearia primeiro — FK ownerId RESTRICT em users). */
+async function resetDemoSeed() {
+  const emails = [...Object.values(USERS)];
+  const demoShop = await db.barbershop.findUnique({
+    where: { slug: DEMO_SHOP_SLUG },
+    select: { id: true },
+  });
+  if (demoShop) {
+    await db.barbershop.delete({ where: { id: demoShop.id } });
+  }
+  await db.user.deleteMany({ where: { email: { in: emails } } });
+}
+
 async function main() {
   const passwordHash = await bcrypt.hash(PASSWORD, 10);
 
-  const emails = Object.values(USERS);
-  await db.user.deleteMany({ where: { email: { in: emails } } });
+  await resetDemoSeed();
 
   await db.$transaction(
     async (tx) => {
@@ -77,7 +91,7 @@ async function main() {
     const barbershop = await tx.barbershop.create({
       data: {
         name: "Barbearia Demo",
-        slug: "demo",
+        slug: DEMO_SHOP_SLUG,
         city: "Ribeirão Preto",
         state: "SP",
         phone: "16999990000",
