@@ -35,10 +35,10 @@ import { ProductSuggestionButton } from "@/components/product-suggestion-button"
 import { NotificationBell } from "@/components/ui/notification-bell";
 import { ToastProvider } from "@/components/ui/toast";
 import type { AppointmentAlert } from "@/hooks/use-appointment-alerts";
-// `import type` é totalmente elidido no bundle — não arrasta @/lib/db (Prisma).
+// `import type` � totalmente elidido no bundle � n�o arrasta @/lib/db (Prisma).
 import type { ModuleKey } from "@/lib/modules";
 
-type MemberRole = "owner" | "reception" | "barber";
+type MemberRole = "admin" | "barber";
 
 type NavGroupId = "vendas" | "crescimento" | "gestao";
 
@@ -47,71 +47,71 @@ interface NavItem {
   href: string;
   icon: React.ReactNode;
   roles: MemberRole[];
-  // Módulo PRO-only associado; se ausente, o item é livre (START inclui).
+  // M�dulo PRO-only associado; se ausente, o item � livre (START inclui).
   module?: ModuleKey;
-  // Grupo colapsável ao qual o item pertence; se ausente, fica sempre
-  // visível fora de qualquer grupo (uso diário, nunca escondido).
+  // Grupo colaps�vel ao qual o item pertence; se ausente, fica sempre
+  // vis�vel fora de qualquer grupo (uso di�rio, nunca escondido).
   group?: NavGroupId;
 }
 
 const NAV_GROUPS: { id: NavGroupId; label: string }[] = [
   { id: "vendas", label: "Vendas" },
   { id: "crescimento", label: "Crescimento" },
-  { id: "gestao", label: "Gestão" },
+  { id: "gestao", label: "Gest�o" },
 ];
 
 const NAV_ITEMS: NavItem[] = [
   {
-    label: "Início",
+    label: "In�cio",
     href: "/dashboard",
     icon: <Home size={18} />,
-    roles: ["owner", "reception", "barber"],
+    roles: ["admin", "barber"],
   },
   {
     label: "Agenda",
     href: "/dashboard/agenda",
     icon: <CalendarDays size={18} />,
-    roles: ["owner", "reception", "barber"],
+    roles: ["admin", "barber"],
   },
   {
     label: "Clientes",
     href: "/dashboard/clients",
     icon: <Users size={18} />,
-    roles: ["owner", "reception", "barber"],
+    roles: ["admin", "barber"],
   },
   {
     label: "Produtos",
     href: "/dashboard/produtos",
     icon: <Package size={18} />,
-    roles: ["owner", "reception"],
+    roles: ["admin"],
     group: "vendas",
   },
   {
     label: "Comandas",
     href: "/dashboard/comandas",
     icon: <FileText size={18} />,
-    roles: ["owner", "reception", "barber"],
+    roles: ["admin", "barber"],
   },
   {
-    label: "Comissões",
+    label: "Comiss�es",
     href: "/dashboard/comissoes",
     icon: <DollarSign size={18} />,
-    roles: ["owner", "reception", "barber"],
+    roles: ["admin", "barber"],
     module: "comissoes",
     group: "vendas",
   },
   {
-    label: "Relatórios",
+    label: "Relat�rios",
     href: "/dashboard/relatorios",
     icon: <BarChart2 size={18} />,
-    roles: ["owner", "reception"],
+    roles: ["admin"],
     group: "gestao",
   },
   {
     label: "Marketing",
     href: "/dashboard/marketing",
     icon: <Megaphone size={18} />,
-    roles: ["owner", "reception"],
+    roles: ["admin"],
     module: "marketing",
     group: "crescimento",
   },
@@ -119,7 +119,7 @@ const NAV_ITEMS: NavItem[] = [
     label: "Insights",
     href: "/dashboard/insights",
     icon: <Sparkles size={18} />,
-    roles: ["owner"],
+    roles: ["admin"],
     module: "insights",
     group: "crescimento",
   },
@@ -127,7 +127,7 @@ const NAV_ITEMS: NavItem[] = [
     label: "Profissionais",
     href: "/dashboard/profissionais",
     icon: <Scissors size={18} />,
-    roles: ["owner"],
+    roles: ["admin"],
     module: "profissionais",
     group: "gestao",
   },
@@ -135,28 +135,28 @@ const NAV_ITEMS: NavItem[] = [
     label: "Pacotes",
     href: "/dashboard/pacotes",
     icon: <Gift size={18} />,
-    roles: ["owner"],
+    roles: ["admin"],
     group: "vendas",
   },
   {
     label: "Plano LIVO",
     href: "/dashboard/faturamento",
     icon: <CreditCard size={18} />,
-    roles: ["owner"],
+    roles: ["admin"],
     group: "gestao",
   },
   {
-    label: "Indicações",
+    label: "Indica��es",
     href: "/dashboard/indicacoes",
     icon: <Gift size={18} />,
-    roles: ["owner"],
+    roles: ["admin"],
     group: "crescimento",
   },
   {
-    label: "Configurações",
+    label: "Configura��es",
     href: "/dashboard/settings",
     icon: <Settings size={18} />,
-    roles: ["owner"],
+    roles: ["admin"],
     group: "gestao",
   },
 ];
@@ -276,12 +276,12 @@ function ThemeToggle({
   );
 }
 
-// Item de nav bloqueado (módulo PRO-only fora do plano). Mesmo padrão visual do
-// cadeado do Clube: <div> inerte + pill à direita com <Lock/> — texto "PRO".
+// Item de nav bloqueado (m�dulo PRO-only fora do plano). Mesmo padr�o visual do
+// cadeado do Clube: <div> inerte + pill � direita com <Lock/> � texto "PRO".
 function LockedNavItem({ item }: { item: NavItem }) {
   return (
     <div
-      title="Disponível no plano PRO"
+      title="Dispon�vel no plano PRO"
       style={{
         display: "flex",
         alignItems: "center",
@@ -454,15 +454,15 @@ function SidebarContent({
           );
         })}
 
-        {/* ── Clube de Assinatura (somente owner) ─────────────── */}
-        {role === "owner" &&
+        {/* -- Clube de Assinatura (somente owner) --------------- */}
+        {role === "admin" &&
           (clubEnabled ? (
             <NavLink
               item={{
                 label: "Clube",
                 href: "/dashboard/clube",
                 icon: <Star size={18} />,
-                roles: ["owner"],
+                roles: ["admin"],
               }}
               pathname={pathname}
               onClick={onNavClick}
@@ -506,9 +506,9 @@ function SidebarContent({
             </div>
           ))}
 
-        {/* ── Bônus ───────────────────────────────── */}
+        {/* -- B�nus --------------------------------- */}
         <div style={{ marginTop: "0.75rem", paddingTop: "0.75rem", borderTop: "1px solid var(--border)" }}>
-          {/* Label não-clicável */}
+          {/* Label n�o-clic�vel */}
           <p style={{
             padding: "0 0.75rem",
             marginBottom: "0.25rem",
@@ -521,7 +521,7 @@ function SidebarContent({
             Bonus
           </p>
 
-          {/* LIVO TV — abre /tv em nova aba */}
+          {/* LIVO TV � abre /tv em nova aba */}
           <a
             href="/tv"
             target="_blank"

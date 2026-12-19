@@ -35,8 +35,8 @@ const STATUS_LABEL: Record<string, string> = {
 const PAYMENT_LABEL: Record<string, string> = {
   cash: "Dinheiro",
   pix: "PIX",
-  credit_card: "Cartão Crédito",
-  debit_card: "Cartão Débito",
+  credit_card: "Cart�o Cr�dito",
+  debit_card: "Cart�o D�bito",
   voucher: "Voucher",
 };
 
@@ -118,10 +118,10 @@ export default function ComandasClient({
               className="mt-0.5 text-sm"
               style={{ color: "var(--text-secondary)" }}
             >
-              PDV — registre atendimentos e vendas
+              PDV � registre atendimentos e vendas
             </p>
           </div>
-          {(role === "owner" || role === "reception" || role === "barber") && (
+          {(role === "admin" || role === "admin" || role === "barber") && (
             <button
               onClick={() => router.push("/dashboard/comandas/nova")}
               className="flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium text-white transition-colors"
@@ -182,7 +182,7 @@ export default function ComandasClient({
         </div>
       </div>
 
-      {/* Conteúdo */}
+      {/* Conte�do */}
       <div className="p-6">
         {isPending && (
           <div className="flex items-center justify-center py-12">
@@ -214,7 +214,7 @@ export default function ComandasClient({
               </svg>
             }
             title="Nenhuma comanda encontrada."
-            description="Abra uma nova comanda para começar."
+            description="Abra uma nova comanda para come�ar."
           />
         )}
 
@@ -282,7 +282,7 @@ export default function ComandasClient({
                   >
                     {serviceCount > 0 && (
                       <span>
-                        {serviceCount} serviço{serviceCount > 1 ? "s" : ""}
+                        {serviceCount} servi�o{serviceCount > 1 ? "s" : ""}
                       </span>
                     )}
                     {productCount > 0 && (
@@ -301,7 +301,7 @@ export default function ComandasClient({
                       className="text-sm"
                       style={{ color: "var(--text-secondary)" }}
                     >
-                      {formatDate(comanda.openedAt)} ·{" "}
+                      {formatDate(comanda.openedAt)} �{" "}
                       {formatTime(comanda.openedAt)}
                     </span>
                     <span

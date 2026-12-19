@@ -60,7 +60,7 @@ export function DetailModal({
   isPending: boolean;
 }) {
   const [confirmingDelete, setConfirmingDelete] = useState(false);
-  // Fluxo WhatsApp em 2 passos: guarda qual tipo já teve o WhatsApp aberto e
+  // Fluxo WhatsApp em 2 passos: guarda qual tipo j� teve o WhatsApp aberto e
   // aguarda o "Marcar como enviado" antes de gravar o timestamp.
   const [awaitingSent, setAwaitingSent] = useState<WhatsappType | null>(null);
 
@@ -70,7 +70,7 @@ export function DetailModal({
     appointment.status === "pending" || appointment.status === "confirmed";
   const canDelete = isEditable && !appointment.comandaId;
 
-  // ── Alertas WhatsApp pendentes (mesma lógica do card) ───────────────────────
+  // -- Alertas WhatsApp pendentes (mesma l�gica do card) -----------------------
   const nowMs = Date.now();
   const startMs = new Date(appointment.date).getTime();
   const endMs = appointment.endTime
@@ -78,8 +78,8 @@ export function DetailModal({
     : startMs + appointment.serviceDurationMin * 60_000;
   const msUntilStart = startMs - nowMs;
 
-  // Confirmação não é bloqueada por status: o objetivo é notificar o cliente
-  // independente do agendamento estar pending ou confirmed, desde que ainda não
+  // Confirma��o n�o � bloqueada por status: o objetivo � notificar o cliente
+  // independente do agendamento estar pending ou confirmed, desde que ainda n�o
   // tenha sido notificado (notificationSentAt nulo).
   const needsConfirmation =
     (appointment.status === "pending" || appointment.status === "confirmed") &&
@@ -97,7 +97,7 @@ export function DetailModal({
 
   const phone = sanitizePhone(appointment.clientPhone);
 
-  // 1º passo: abre o WhatsApp e coloca o botão em estado "aguardando confirmação".
+  // 1� passo: abre o WhatsApp e coloca o bot�o em estado "aguardando confirma��o".
   function openWhatsapp(type: WhatsappType) {
     if (phone) {
       const data: WhatsappMessageData = {
@@ -127,7 +127,7 @@ export function DetailModal({
     setAwaitingSent(type);
   }
 
-  // 2º passo: grava o timestamp só depois que o barbeiro confirmou o envio.
+  // 2� passo: grava o timestamp s� depois que o barbeiro confirmou o envio.
   function markSent(type: WhatsappType) {
     onMarkWhatsapp(type);
     setAwaitingSent(null);
@@ -153,7 +153,7 @@ export function DetailModal({
           className="w-6 h-6 flex items-center justify-center rounded text-xs transition-colors"
           style={{ color: "var(--text-tertiary)" }}
         >
-          ✕
+          ?
         </button>
       </div>
 
@@ -162,9 +162,9 @@ export function DetailModal({
         {appointment.clientPhone && (
           <InfoRow label="Telefone" value={appointment.clientPhone} />
         )}
-        <InfoRow label="Horário" value={isoToTimeBRT(appointment.date)} />
+        <InfoRow label="Hor�rio" value={isoToTimeBRT(appointment.date)} />
         {appointment.endTime && (
-          <InfoRow label="Término" value={isoToTimeBRT(appointment.endTime)} />
+          <InfoRow label="T�rmino" value={isoToTimeBRT(appointment.endTime)} />
         )}
         {appointment.services.length > 0 ? (
           <div>
@@ -172,7 +172,7 @@ export function DetailModal({
               className="text-xs uppercase tracking-wide"
               style={{ color: "var(--text-tertiary)" }}
             >
-              Serviços
+              Servi�os
             </span>
             <ul className="mt-1 space-y-0.5">
               {appointment.services.map((s) => (
@@ -191,8 +191,8 @@ export function DetailModal({
           </div>
         ) : (
           <InfoRow
-            label="Serviço"
-            value={`${appointment.serviceName} — ${formatCurrency(appointment.servicePriceInCents)}`}
+            label="Servi�o"
+            value={`${appointment.serviceName} � ${formatCurrency(appointment.servicePriceInCents)}`}
           />
         )}
         {appointment.services.length > 1 && (
@@ -309,7 +309,7 @@ export function DetailModal({
             >
               Editar
             </button>
-            {(userRole === "owner" || userRole === "reception") && (
+            {userRole === "admin" && (
               <button
                 type="button"
                 onClick={onMove}
@@ -341,7 +341,7 @@ export function DetailModal({
                 className="rounded-lg py-2 text-xs font-medium text-white disabled:opacity-50"
                 style={{ backgroundColor: "var(--status-gray, #6b7280)" }}
               >
-                Não compareceu
+                N�o compareceu
               </button>
             )}
             {isEditable && (
@@ -377,7 +377,7 @@ export function DetailModal({
               style={{ backgroundColor: "rgba(239,68,68,0.08)", border: "1px solid var(--status-red)" }}
             >
               <p className="text-xs font-medium" style={{ color: "var(--status-red)" }}>
-                Tem certeza? Esta ação não pode ser desfeita.
+                Tem certeza? Esta a��o n�o pode ser desfeita.
               </p>
               <div className="flex gap-2">
                 <button
@@ -396,7 +396,7 @@ export function DetailModal({
                   className="flex-1 rounded-lg py-1.5 text-xs font-medium text-white disabled:opacity-50"
                   style={{ backgroundColor: "var(--status-red)" }}
                 >
-                  Confirmar exclusão
+                  Confirmar exclus�o
                 </button>
               </div>
             </div>

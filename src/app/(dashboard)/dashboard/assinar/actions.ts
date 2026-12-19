@@ -30,19 +30,19 @@ export async function createSubscription(
 ): Promise<SubscriptionResult> {
   try {
     const membership = await getCurrentMembership();
-    if (!membership) return { error: "N√£o autenticado." };
-    if (membership.role !== MemberRole.owner) return { error: "Sem permiss√£o." };
+    if (!membership) return { error: "N„o autenticado." };
+    if (membership.role !== MemberRole.admin) return { error: "Sem permiss„o." };
 
     const cpfCnpj = formData.get("cpfCnpj") as string;
     if (!cpfCnpj || cpfCnpj.replace(/\D/g, "").length < 11) {
-      return { error: "CPF inv√°lido. Digite um CPF v√°lido." };
+      return { error: "CPF inv·lido. Digite um CPF v·lido." };
     }
 
-    // Plano escolhido ‚Äî valida√ß√£o server-side (whitelist), nunca confiar cru.
-    // Default "pro" preserva o hist√≥rico da tela (que vendia s√≥ PRO).
+    // Plano escolhido ó validaÁ„o server-side (whitelist), nunca confiar cru.
+    // Default "pro" preserva o histÛrico da tela (que vendia sÛ PRO).
     const plan = (formData.get("plan") as string) === "start" ? "start" : "pro";
 
-    // START n√£o tem plano anual: coage para mensal.
+    // START n„o tem plano anual: coage para mensal.
     let billingType =
       (formData.get("billingType") as "monthly" | "yearly") ?? "monthly";
     if (plan === "start") billingType = "monthly";
@@ -52,29 +52,29 @@ export async function createSubscription(
       include: { owner: true },
     });
 
-    if (!barbershop) return { error: "Barbearia n√£o encontrada." };
+    if (!barbershop) return { error: "Barbearia n„o encontrada." };
 
     if (barbershop.planStatus === PlanStatus.active) {
-      return { error: "Voc√™ j√° tem uma assinatura ativa." };
+      return { error: "VocÍ j· tem uma assinatura ativa." };
     }
 
     if (barbershop.planStatus === PlanStatus.lifetime) {
-      return { error: "Sua conta tem acesso vital√≠cio." };
+      return { error: "Sua conta tem acesso vitalÌcio." };
     }
 
-    // Suspenso = inadimpl√™ncia em assinatura existente. Criar nova assinatura
+    // Suspenso = inadimplÍncia em assinatura existente. Criar nova assinatura
     // sobrescreveria asaasSubscriptionId e quebraria o roteamento do webhook,
-    // impedindo a reativa√ß√£o autom√°tica via PAYMENT_CONFIRMED do d√©bito pendente.
+    // impedindo a reativaÁ„o autom·tica via PAYMENT_CONFIRMED do dÈbito pendente.
     if (barbershop.planStatus === PlanStatus.suspended) {
       return {
         error:
-          "Assinatura suspensa por inadimpl√™ncia. Pague a fatura pendente para reativar o acesso automaticamente.",
+          "Assinatura suspensa por inadimplÍncia. Pague a fatura pendente para reativar o acesso automaticamente.",
       };
     }
 
-    // Port√£o suave de confirma√ß√£o de e-mail (B1.3): bloqueia o IN√çCIO da
-    // cobran√ßa at√© o dono confirmar o e-mail. lifetime j√° retornou acima;
-    // Google entra confirmado (events.createUser). owner j√° veio no include.
+    // Port„o suave de confirmaÁ„o de e-mail (B1.3): bloqueia o INÕCIO da
+    // cobranÁa atÈ o dono confirmar o e-mail. lifetime j· retornou acima;
+    // Google entra confirmado (events.createUser). owner j· veio no include.
     if (
       isEmailGateBlocked({
         planStatus: barbershop.planStatus,
@@ -83,11 +83,11 @@ export async function createSubscription(
     ) {
       return {
         error:
-          "Confirme seu e-mail antes de assinar. Acesse /verify-email para reenviar a confirma√ß√£o.",
+          "Confirme seu e-mail antes de assinar. Acesse /verify-email para reenviar a confirmaÁ„o.",
       };
     }
 
-    log.billing.info("iniciando cria√ß√£o de assinatura", {
+    log.billing.info("iniciando criaÁ„o de assinatura", {
       userId: membership.userId,
       barbershopId: membership.barbershopId,
       billingType,
@@ -124,18 +124,18 @@ export async function createSubscription(
       nextDueDate = due.toISOString().split("T")[0];
     }
 
-    // Pre√ßo fixo do Programa Embaixadores: customMonthlyPriceInCents (setado
-    // manualmente na conta, em CENTAVOS inteiros) sobrep√µe o pre√ßo da tabela.
-    // √â imune a mudan√ßas futuras no pre√ßo padr√£o do PRO ‚Äî o valor da assinatura
-    // Asaas √© fixado na cria√ß√£o e nunca reescrito. O embaixador N√ÉO tem op√ß√£o
-    // anual: for√ßa billingType="monthly", ignorando "yearly" do formul√°rio
+    // PreÁo fixo do Programa Embaixadores: customMonthlyPriceInCents (setado
+    // manualmente na conta, em CENTAVOS inteiros) sobrepıe o preÁo da tabela.
+    // … imune a mudanÁas futuras no preÁo padr„o do PRO ó o valor da assinatura
+    // Asaas È fixado na criaÁ„o e nunca reescrito. O embaixador N√O tem opÁ„o
+    // anual: forÁa billingType="monthly", ignorando "yearly" do formul·rio
     // (assim cycle/cycleLabel/billingType retornado ficam todos mensais).
     const overridePriceInCents = barbershop.customMonthlyPriceInCents;
     if (overridePriceInCents != null) billingType = "monthly";
 
-    // Convers√£o de unidade: customMonthlyPriceInCents √© centavos inteiros
-    // (ex.: 9990) e PLAN_PRICING √© reais decimais (ex.: 169.9) ‚Üí centavos / 100.
-    // START coagido para monthly acima ‚Üí PLAN_PRICING[plan][billingType] nunca null.
+    // Convers„o de unidade: customMonthlyPriceInCents È centavos inteiros
+    // (ex.: 9990) e PLAN_PRICING È reais decimais (ex.: 169.9) ? centavos / 100.
+    // START coagido para monthly acima ? PLAN_PRICING[plan][billingType] nunca null.
     const value =
       overridePriceInCents != null
         ? overridePriceInCents / 100
@@ -148,20 +148,20 @@ export async function createSubscription(
       value,
       nextDueDate,
       cycle,
-      description: `LIVO ${plan.toUpperCase()} ${cycleLabel} ‚Äî ${barbershop.name}`,
+      description: `LIVO ${plan.toUpperCase()} ${cycleLabel} ó ${barbershop.name}`,
     });
 
-    // N√ÉO ativa aqui. O acesso s√≥ √© liberado quando o webhook receber
+    // N√O ativa aqui. O acesso sÛ È liberado quando o webhook receber
     // PAYMENT_CONFIRMED/PAYMENT_RECEIVED.
-    // Compare-and-swap (P1-B): s√≥ grava se asaasSubscriptionId continuar com o
-    // valor lido no in√≠cio. Cobre trial (null) e re-assinatura de cancelled
+    // Compare-and-swap (P1-B): sÛ grava se asaasSubscriptionId continuar com o
+    // valor lido no inÌcio. Cobre trial (null) e re-assinatura de cancelled
     // (ID stale). Se outro request concorrente venceu a corrida entre o read e
-    // este write, count === 0 ‚Üí a subscription que acabamos de criar no Asaas √©
-    // √≥rf√£ e precisa ser cancelada para n√£o gerar cobran√ßa sem rastro no LIVO.
-    // Grava o plano no momento da CRIA√á√ÉO da assinatura (n√£o no webhook, que s√≥
+    // este write, count === 0 ? a subscription que acabamos de criar no Asaas È
+    // Ûrf„ e precisa ser cancelada para n„o gerar cobranÁa sem rastro no LIVO.
+    // Grava o plano no momento da CRIA«√O da assinatura (n„o no webhook, que sÛ
     // ativa planStatus). Desde a E1 nada mais escreve `plan`; sem isto a conta
-    // ficaria presa em "start" mesmo pagando PRO, e o gate de m√≥dulo (E3) a
-    // bloquearia. Hoje s√≥ vendemos PRO; a Parte 2 passar√° o plano escolhido.
+    // ficaria presa em "start" mesmo pagando PRO, e o gate de mÛdulo (E3) a
+    // bloquearia. Hoje sÛ vendemos PRO; a Parte 2 passar· o plano escolhido.
     const claimed = await db.barbershop.updateMany({
       where: {
         id: barbershop.id,
@@ -178,7 +178,7 @@ export async function createSubscription(
       });
       return {
         error:
-          "Assinatura j√° em processamento. Recarregue a p√°gina e tente novamente.",
+          "Assinatura j· em processamento. Recarregue a p·gina e tente novamente.",
       };
     }
 

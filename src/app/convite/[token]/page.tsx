@@ -61,13 +61,14 @@ export default async function ConvitePage({ params }: Props) {
       },
     });
     if (existingMembership) {
-      redirect("/dashboard");
+      redirect("/auth/continue");
     }
   }
 
   const ROLE_LABELS: Record<string, string> = {
-    reception: "Recepção",
+    admin: "Administrador",
     barber: "Barbeiro Colaborador",
+    client: "Cliente",
   };
 
   return (

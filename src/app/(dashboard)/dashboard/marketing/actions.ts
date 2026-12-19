@@ -4,9 +4,9 @@
 import { db } from "@/lib/db";
 import { requireRole } from "@/lib/permissions";
 
-// ─────────────────────────────────────────────
+// ---------------------------------------------
 // TIPOS EXPORTADOS
-// ─────────────────────────────────────────────
+// ---------------------------------------------
 
 export type ClienteSumido = {
   id: string;
@@ -26,14 +26,14 @@ export type Aniversariante = {
 
 export type DiasSumido = 30 | 60 | 90;
 
-// ─────────────────────────────────────────────
+// ---------------------------------------------
 // CLIENTES SUMIDOS
-// ─────────────────────────────────────────────
+// ---------------------------------------------
 
 export async function getClientesSumidos(
   dias: DiasSumido = 30,
 ): Promise<ClienteSumido[]> {
-  const membership = await requireRole(["owner", "reception", "barber"]);
+  const membership = await requireRole(["admin", "barber"]);
   const barbershopId = membership.barbershopId;
 
   const diasAtras = new Date();
@@ -91,18 +91,18 @@ export async function getClientesSumidos(
   });
 }
 
-// ─────────────────────────────────────────────
-// ANIVERSARIANTES DO MÊS
-// ─────────────────────────────────────────────
+// ---------------------------------------------
+// ANIVERSARIANTES DO M�S
+// ---------------------------------------------
 
 export async function getAniversariantes(): Promise<Aniversariante[]> {
-  const membership = await requireRole(["owner", "reception", "barber"]);
+  const membership = await requireRole(["admin", "barber"]);
   const barbershopId = membership.barbershopId;
 
   const mesAtual = new Date().getMonth() + 1;
 
   // IMPORTANTE: colunas sem @map() no schema ficam em camelCase no banco.
-  // "birthDate" (não birth_date), "barbershopId" (não barbershop_id), etc.
+  // "birthDate" (n�o birth_date), "barbershopId" (n�o barbershop_id), etc.
   // Apenas a TABELA usa snake_case via @@map("clients").
   type RawCliente = {
     id: string;

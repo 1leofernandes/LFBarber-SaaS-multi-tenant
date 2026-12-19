@@ -18,7 +18,7 @@ import {
 } from "@/lib/permissions";
 import { captureEvent } from "@/lib/posthog";
 
-// ─── Tipos exportados ────────────────────────────────────────────────────────
+// --- Tipos exportados --------------------------------------------------------
 
 export type AgendaProfessional = {
   id: string;
@@ -45,16 +45,16 @@ export type AgendaAppointment = {
   clientPhone: string | null;
   notes: string | null;
   professionalId: string;
-  // WhatsApp — timestamps de notificação (ISO ou null)
+  // WhatsApp � timestamps de notifica��o (ISO ou null)
   notificationSentAt: string | null;
   reminderSentAt: string | null;
   noShowReportedAt: string | null;
-  // Campos legado (primeiro serviço) — mantidos para compatibilidade com UI ainda não migrada
+  // Campos legado (primeiro servi�o) � mantidos para compatibilidade com UI ainda n�o migrada
   serviceId: string;
   serviceName: string;
   serviceDurationMin: number;
   servicePriceInCents: number;
-  // Todos os serviços do agendamento via AppointmentService
+  // Todos os servi�os do agendamento via AppointmentService
   services: AgendaAppointmentService[];
 };
 
@@ -71,7 +71,7 @@ export type AgendaDayData = {
   barbershopName: string;
   userRole: string;
   userProfessionalId: string | null;
-  // Null when barbershop has no BusinessHour row for this weekday — caller falls back to defaults.
+  // Null when barbershop has no BusinessHour row for this weekday � caller falls back to defaults.
   businessHour: AgendaBusinessHour | null;
 };
 
@@ -82,7 +82,7 @@ export type AgendaService = {
   priceInCents: number;
 };
 
-// ─── Buscar dados do dia ─────────────────────────────────────────────────────
+// --- Buscar dados do dia -----------------------------------------------------
 
 export async function getAgendaDay(dateStr: string): Promise<AgendaDayData> {
   const membership = await requireMembership();
@@ -90,7 +90,7 @@ export async function getAgendaDay(dateStr: string): Promise<AgendaDayData> {
   const date = new Date(`${dateStr}T00:00:00-03:00`);
   const nextDay = new Date(`${dateStr}T23:59:59.999-03:00`);
 
-  // Day-of-week from the date string (0=Sunday … 6=Saturday) resolved in UTC
+  // Day-of-week from the date string (0=Sunday � 6=Saturday) resolved in UTC
   // using the BRT date, which is reliable on any server timezone.
   const [y, mo, d] = dateStr.split("-").map(Number);
   const dayOfWeek = new Date(Date.UTC(y, mo - 1, d)).getDay();
@@ -191,7 +191,7 @@ export async function getAgendaDay(dateStr: string): Promise<AgendaDayData> {
   };
 }
 
-// ─── Buscar serviços ─────────────────────────────────────────────────────────
+// --- Buscar servi�os ---------------------------------------------------------
 
 export async function getServicesForAgenda(): Promise<AgendaService[]> {
   const membership = await requireMembership();
@@ -212,7 +212,7 @@ export async function getServicesForAgenda(): Promise<AgendaService[]> {
   }));
 }
 
-// ─── Buscar profissionais e contexto do usuário ──────────────────────────────
+// --- Buscar profissionais e contexto do usu�rio ------------------------------
 
 export async function getProfessionalsForAgenda(): Promise<{
   professionals: AgendaProfessional[];
@@ -237,14 +237,14 @@ export async function getProfessionalsForAgenda(): Promise<{
   };
 }
 
-// ─── Mover entre barbeiros ───────────────────────────────────────────────────
+// --- Mover entre barbeiros ---------------------------------------------------
 
 export async function moveAppointment(
   appointmentId: string,
   newProfessionalId: string,
 ): Promise<{ success: boolean; error?: string }> {
   try {
-    const membership = await requireRole(["owner", "reception"]);
+    const membership = await requireRole(["admin"]);
     const result = await moveAppointmentCore(
       { appointmentId, newProfessionalId },
       membership,
@@ -254,11 +254,11 @@ export async function moveAppointment(
     revalidatePath("/dashboard/agenda");
     return { success: true };
   } catch {
-    return { success: false, error: "Sem permissão para mover agendamento." };
+    return { success: false, error: "Sem permiss�o para mover agendamento." };
   }
 }
 
-// ─── Editar agendamento ──────────────────────────────────────────────────────
+// --- Editar agendamento ------------------------------------------------------
 
 export async function updateAppointment(
   appointmentId: string,
@@ -292,7 +292,7 @@ export async function updateAppointment(
   }
 }
 
-// ─── Criar agendamento rápido ────────────────────────────────────────────────
+// --- Criar agendamento r�pido ------------------------------------------------
 
 export async function createQuickAppointment(data: {
   professionalId: string;
@@ -309,7 +309,7 @@ export async function createQuickAppointment(data: {
       membership.role === "barber" &&
       data.professionalId !== membership.professionalId
     ) {
-      return { success: false, error: "Sem permissão para este profissional." };
+      return { success: false, error: "Sem permiss�o para este profissional." };
     }
 
     const result = await createAppointmentCore({
@@ -332,7 +332,7 @@ export async function createQuickAppointment(data: {
   }
 }
 
-// ─── Helpers de data (inline — agenda-actions é "use server", sem deps de UI) ──
+// --- Helpers de data (inline � agenda-actions � "use server", sem deps de UI) --
 
 function _formatDateKey(d: Date): string {
   const y = d.getFullYear();
@@ -355,24 +355,24 @@ function _isoToTimeBRT(isoStr: string): string {
   return `${String(d.getUTCHours()).padStart(2, "0")}:${String(d.getUTCMinutes()).padStart(2, "0")}`;
 }
 
-// ─── Tipos da visão semanal ───────────────────────────────────────────────────
+// --- Tipos da vis�o semanal ---------------------------------------------------
 
 export type AgendaWeekData = {
   professionals: AgendaProfessional[];
-  /** dateKey → appointments for that day (todos os profissionais). */
+  /** dateKey ? appointments for that day (todos os profissionais). */
   appointmentsByDay: Record<string, AgendaAppointment[]>;
-  /** dateKey → time blocks for that day. */
+  /** dateKey ? time blocks for that day. */
   timeBlocksByDay: Record<string, AgendaTimeBlock[]>;
   barbershopName: string;
   userRole: string;
   userProfessionalId: string | null;
-  /** dayOfWeek (0=Dom … 6=Sab) → BusinessHour, para grades de abertura por dia. */
+  /** dayOfWeek (0=Dom � 6=Sab) ? BusinessHour, para grades de abertura por dia. */
   businessHours: Record<number, AgendaBusinessHour>;
-  /** 7 dateKeys ordenados (segunda → domingo, formato ISO). */
+  /** 7 dateKeys ordenados (segunda ? domingo, formato ISO). */
   weekDates: string[];
 };
 
-// ─── Buscar dados da semana (1 query de appointments, sem N+1) ────────────────
+// --- Buscar dados da semana (1 query de appointments, sem N+1) ----------------
 
 export async function getAgendaWeek(weekStartDate: string): Promise<AgendaWeekData> {
   const membership = await requireMembership();
@@ -506,19 +506,19 @@ export async function getAgendaWeek(weekStartDate: string): Promise<AgendaWeekDa
   };
 }
 
-// ─── Resumo mensal (agendamentos por dia com detalhes para o MonthView) ──────
+// --- Resumo mensal (agendamentos por dia com detalhes para o MonthView) ------
 
 export type AgendaMonthSummaryItem = {
   id: string;
   time: string;        // "HH:MM" BRT
   clientName: string;
-  // Alerta WhatsApp pendente de maior urgência (no-show > lembrete > confirmação),
+  // Alerta WhatsApp pendente de maior urg�ncia (no-show > lembrete > confirma��o),
   // derivado de notificationSentAt/reminderSentAt/noShowReportedAt. null = sem alerta.
   alert: "confirmation" | "reminder" | "noshow" | null;
 };
 
 export type AgendaMonthSummary = {
-  /** dateKey (YYYY-MM-DD BRT) → count + up to 5 appointments sorted by time. */
+  /** dateKey (YYYY-MM-DD BRT) ? count + up to 5 appointments sorted by time. */
   daysSummary: Record<string, { count: number; appointments: AgendaMonthSummaryItem[] }>;
 };
 
@@ -556,7 +556,7 @@ export async function getAgendaMonthSummary(
     orderBy: { date: "asc" },
   });
 
-  // Alerta prioritário por agendamento (mesma lógica do card/hook).
+  // Alerta priorit�rio por agendamento (mesma l�gica do card/hook).
   const nowMs = Date.now();
   function computeAlert(row: (typeof rows)[number]): AgendaMonthSummaryItem["alert"] {
     const startMs = row.date.getTime();
@@ -606,7 +606,7 @@ export async function getAgendaMonthSummary(
   return { daysSummary };
 }
 
-// ─── Reagendar via drag-and-drop (muda data + profissional em uma operação) ───
+// --- Reagendar via drag-and-drop (muda data + profissional em uma opera��o) ---
 
 export async function rescheduleAppointment(
   appointmentId: string,
@@ -622,14 +622,14 @@ export async function rescheduleAppointment(
       select: { professionalId: true, date: true, endTime: true, status: true },
     });
 
-    if (!existing) return { success: false, error: "Agendamento não encontrado." };
+    if (!existing) return { success: false, error: "Agendamento n�o encontrado." };
 
     // RBAC: barber can only reschedule own appointments.
     if (
       membership.role === "barber" &&
       existing.professionalId !== membership.professionalId
     ) {
-      return { success: false, error: "Sem permissão para este agendamento." };
+      return { success: false, error: "Sem permiss�o para este agendamento." };
     }
 
     if (
@@ -651,7 +651,7 @@ export async function rescheduleAppointment(
     const endDate = new Date(startDate.getTime() + durationMs);
 
     await db.$transaction(async (tx) => {
-      // Advisory lock on the destination professional — same pattern as createAppointmentCore.
+      // Advisory lock on the destination professional � same pattern as createAppointmentCore.
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${newProfessionalId}))`;
 
       const [apptConflict, blockConflict] = await Promise.all([
@@ -690,13 +690,13 @@ export async function rescheduleAppointment(
     return { success: true };
   } catch (err) {
     if (err && typeof err === "object" && "isConflict" in err) {
-      return { success: false, error: "Horário em conflito com outro agendamento." };
+      return { success: false, error: "Hor�rio em conflito com outro agendamento." };
     }
     return { success: false, error: "Erro ao reagendar agendamento." };
   }
 }
 
-// ─── TimeBlock types ─────────────────────────────────────────────────────────
+// --- TimeBlock types ---------------------------------------------------------
 
 export type AgendaTimeBlock = {
   id: string;
@@ -706,7 +706,7 @@ export type AgendaTimeBlock = {
   reason: string | null;
 };
 
-// ─── createTimeBlock ──────────────────────────────────────────────────────────
+// --- createTimeBlock ----------------------------------------------------------
 
 export async function createTimeBlock(
   professionalId: string,
@@ -721,14 +721,14 @@ export async function createTimeBlock(
       membership.role === "barber" &&
       professionalId !== membership.professionalId
     ) {
-      return { success: false, error: "Sem permissão para bloquear este profissional." };
+      return { success: false, error: "Sem permiss�o para bloquear este profissional." };
     }
 
     const professional = await db.professional.findFirst({
       where: { id: professionalId, barbershopId: membership.barbershopId },
       select: { id: true },
     });
-    if (!professional) return { success: false, error: "Profissional não encontrado." };
+    if (!professional) return { success: false, error: "Profissional n�o encontrado." };
 
     const startDate = new Date(dateISO);
     const endDate = new Date(startDate.getTime() + durationMin * 60_000);
@@ -744,7 +744,7 @@ export async function createTimeBlock(
       select: { id: true },
     });
     if (apptConflict) {
-      return { success: false, error: "Horário em conflito com um agendamento existente." };
+      return { success: false, error: "Hor�rio em conflito com um agendamento existente." };
     }
 
     await db.timeBlock.create({
@@ -760,11 +760,11 @@ export async function createTimeBlock(
     revalidatePath("/dashboard/agenda");
     return { success: true };
   } catch {
-    return { success: false, error: "Erro ao criar bloqueio de horário." };
+    return { success: false, error: "Erro ao criar bloqueio de hor�rio." };
   }
 }
 
-// ─── deleteTimeBlock ──────────────────────────────────────────────────────────
+// --- deleteTimeBlock ----------------------------------------------------------
 
 export async function deleteTimeBlock(
   id: string,
@@ -776,13 +776,13 @@ export async function deleteTimeBlock(
       where: { id, barbershopId: membership.barbershopId },
       select: { professionalId: true },
     });
-    if (!block) return { success: false, error: "Bloqueio não encontrado." };
+    if (!block) return { success: false, error: "Bloqueio n�o encontrado." };
 
     if (
       membership.role === "barber" &&
       block.professionalId !== membership.professionalId
     ) {
-      return { success: false, error: "Sem permissão para remover este bloqueio." };
+      return { success: false, error: "Sem permiss�o para remover este bloqueio." };
     }
 
     await db.timeBlock.delete({ where: { id } });
@@ -793,7 +793,7 @@ export async function deleteTimeBlock(
   }
 }
 
-// ─── Excluir agendamento (hard delete) ───────────────────────────────────────
+// --- Excluir agendamento (hard delete) ---------------------------------------
 
 export async function deleteAppointment(
   appointmentId: string,
@@ -806,16 +806,16 @@ export async function deleteAppointment(
       include: { comanda: { select: { id: true } } },
     });
 
-    if (!appointment) return { success: false, error: "Agendamento não encontrado." };
+    if (!appointment) return { success: false, error: "Agendamento n�o encontrado." };
 
     if (membership.role === "barber" && appointment.professionalId !== membership.professionalId) {
-      return { success: false, error: "Sem permissão para excluir este agendamento." };
+      return { success: false, error: "Sem permiss�o para excluir este agendamento." };
     }
 
     if (appointment.comanda !== null) {
       return {
         success: false,
-        error: "Não é possível excluir um agendamento com comanda vinculada. Cancele em vez disso.",
+        error: "N�o � poss�vel excluir um agendamento com comanda vinculada. Cancele em vez disso.",
       };
     }
 
@@ -829,7 +829,7 @@ export async function deleteAppointment(
   }
 }
 
-// ─── Busca de clientes para autocomplete ─────────────────────────────────────
+// --- Busca de clientes para autocomplete -------------------------------------
 
 export type AgendaClientResult = {
   id: string;
@@ -857,19 +857,19 @@ export async function searchClientsForAgenda(
   });
 }
 
-// ─── Alertas WhatsApp — agendamentos de hoje (status pending + confirmed) ────
+// --- Alertas WhatsApp � agendamentos de hoje (status pending + confirmed) ----
 // Retorna os agendamentos ativos de hoje (fuso America/Sao_Paulo) com os
-// timestamps de notificação, para o NotificationBell calcular os alertas ativos.
-// Inclui pending além de confirmed para que agendamentos recém-criados (que
-// nascem pending) também apareçam no sino. Status cancelled/no_show ficam de fora.
-// O campo `type` é apenas um placeholder exigido pelo tipo — o tipo real do
-// alerta é derivado pelo hook useAppointmentAlerts.
+// timestamps de notifica��o, para o NotificationBell calcular os alertas ativos.
+// Inclui pending al�m de confirmed para que agendamentos rec�m-criados (que
+// nascem pending) tamb�m apare�am no sino. Status cancelled/no_show ficam de fora.
+// O campo `type` � apenas um placeholder exigido pelo tipo � o tipo real do
+// alerta � derivado pelo hook useAppointmentAlerts.
 export async function getTodayAppointmentsForAlerts(): Promise<
   AppointmentAlert[]
 > {
   const membership = await requireMembership();
 
-  // Limites do dia de hoje no fuso de Brasília (en-CA => "YYYY-MM-DD").
+  // Limites do dia de hoje no fuso de Bras�lia (en-CA => "YYYY-MM-DD").
   const brtDateStr = new Intl.DateTimeFormat("en-CA", {
     timeZone: "America/Sao_Paulo",
   }).format(new Date());
@@ -909,8 +909,8 @@ export async function getTodayAppointmentsForAlerts(): Promise<
   }));
 }
 
-// ─── Marcar notificação WhatsApp enviada ─────────────────────────────────────
-// Grava o timestamp correspondente ao tipo. Para "noshow", também muda o status
+// --- Marcar notifica��o WhatsApp enviada -------------------------------------
+// Grava o timestamp correspondente ao tipo. Para "noshow", tamb�m muda o status
 // do agendamento para no_show. Ownership garantido por appointmentScope.
 export async function markWhatsappSent(
   appointmentId: string,
@@ -965,8 +965,8 @@ export async function markWhatsappSent(
     return { success: true };
   } catch (e) {
     if (e instanceof Error && e.message === "not_found") {
-      return { success: false, error: "Agendamento não encontrado." };
+      return { success: false, error: "Agendamento n�o encontrado." };
     }
-    return { success: false, error: "Erro ao registrar notificação." };
+    return { success: false, error: "Erro ao registrar notifica��o." };
   }
 }

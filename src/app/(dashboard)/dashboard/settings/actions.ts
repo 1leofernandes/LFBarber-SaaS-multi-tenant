@@ -12,9 +12,9 @@ import { requireRole } from "@/lib/permissions";
 import { revalidatePath } from "next/cache";
 import { recalcularComissoesPendentes } from "../comissoes/actions";
 
-// ─── ATUALIZAR COMISSÃO DO PROFISSIONAL ───────────────────────────────────────
-// Campos de comissão vivem em Professional (não em Membership) — um
-// profissional pode ter comissão configurada mesmo sem login/convite aceito.
+// --- ATUALIZAR COMISS�O DO PROFISSIONAL ---------------------------------------
+// Campos de comiss�o vivem em Professional (n�o em Membership) � um
+// profissional pode ter comiss�o configurada mesmo sem login/convite aceito.
 
 export async function updateMembershipComissao(data: {
   professionalId: string;
@@ -23,16 +23,16 @@ export async function updateMembershipComissao(data: {
   commissionServicePct: number | null;
   commissionProductPct: number | null;
 }): Promise<{ atualizados: number }> {
-  const membership = await requireRole("owner");
-  // Config de % de comissão é funcionalidade do módulo Comissões (mora aqui por
-  // histórico, mas o gate é "comissoes"). Hard-stop via throw, padrão do clube.
+  const membership = await requireRole("admin");
+  // Config de % de comiss�o � funcionalidade do m�dulo Comiss�es (mora aqui por
+  // hist�rico, mas o gate � "comissoes"). Hard-stop via throw, padr�o do clube.
   await requireModuleAccess(membership.barbershopId, "comissoes");
 
   const target = await db.professional.findFirst({
     where: { id: data.professionalId, barbershopId: membership.barbershopId },
   });
 
-  if (!target) throw new Error("Profissional não encontrado.");
+  if (!target) throw new Error("Profissional n�o encontrado.");
 
   await db.professional.update({
     where: { id: data.professionalId },
@@ -49,29 +49,29 @@ export async function updateMembershipComissao(data: {
   revalidatePath("/dashboard/profissionais");
 
   // Recalcula retroativamente itens pendentes (commissionValue null) de
-  // comandas já fechadas desse profissional, agora que a comissão mudou.
+  // comandas j� fechadas desse profissional, agora que a comiss�o mudou.
   const resultado = await recalcularComissoesPendentes(data.professionalId);
 
   return { atualizados: resultado.atualizados };
 }
 
-// ─── SERVIÇOS ─────────────────────────────────────────────────────────────────
+// --- SERVI�OS -----------------------------------------------------------------
 
-// O input de preço (CurrencyInput) já envia o valor como inteiro de centavos
-// via campo hidden. Mantemos apenas os dígitos por segurança.
+// O input de pre�o (CurrencyInput) j� envia o valor como inteiro de centavos
+// via campo hidden. Mantemos apenas os d�gitos por seguran�a.
 function parsePriceToCents(price: string): number {
   return parseInt(price.replace(/\D/g, ""), 10) || 0;
 }
 
 export async function addService(_: unknown, formData: FormData) {
-  const membership = await requireRole("owner");
+  const membership = await requireRole("admin");
 
   try {
     const name = String(formData.get("name") || "").trim();
     const duration = Number(formData.get("duration"));
     const price = String(formData.get("price") || "0");
 
-    if (!name) return { error: "Nome do serviço obrigatório." };
+    if (!name) return { error: "Nome do servi�o obrigat�rio." };
 
     await db.service.create({
       data: {
@@ -85,13 +85,13 @@ export async function addService(_: unknown, formData: FormData) {
     revalidatePath("/dashboard/settings");
     return { success: true };
   } catch (err) {
-    log.error("erro ao criar serviço", { barbershopId: membership.barbershopId }, err);
-    return { error: "Erro ao criar serviço." };
+    log.error("erro ao criar servi�o", { barbershopId: membership.barbershopId }, err);
+    return { error: "Erro ao criar servi�o." };
   }
 }
 
 export async function updateService(_: unknown, formData: FormData) {
-  const membership = await requireRole("owner");
+  const membership = await requireRole("admin");
 
   try {
     const serviceId = String(formData.get("serviceId"));
@@ -103,7 +103,7 @@ export async function updateService(_: unknown, formData: FormData) {
       where: { id: serviceId, barbershopId: membership.barbershopId },
     });
 
-    if (!service) return { error: "Serviço não encontrado." };
+    if (!service) return { error: "Servi�o n�o encontrado." };
 
     await db.service.update({
       where: { id: serviceId },
@@ -117,35 +117,35 @@ export async function updateService(_: unknown, formData: FormData) {
     revalidatePath("/dashboard/settings");
     return { success: true };
   } catch (err) {
-    log.error("erro ao atualizar serviço", { barbershopId: membership.barbershopId }, err);
-    return { error: "Erro ao atualizar serviço." };
+    log.error("erro ao atualizar servi�o", { barbershopId: membership.barbershopId }, err);
+    return { error: "Erro ao atualizar servi�o." };
   }
 }
 
 export async function deleteService(
   serviceId: string,
 ): Promise<{ success: true } | { error: string }> {
-  const membership = await requireRole("owner");
+  const membership = await requireRole("admin");
 
   const service = await db.service.findFirst({
     where: { id: serviceId, barbershopId: membership.barbershopId },
   });
 
-  if (!service) throw new Error("Serviço não encontrado.");
+  if (!service) throw new Error("Servi�o n�o encontrado.");
 
   try {
     await db.service.delete({ where: { id: serviceId } });
   } catch (err) {
-    // P2003 = violação de FK: o serviço está referenciado por agendamentos
-    // existentes (Appointment.serviceId é RESTRICT). Retorna mensagem amigável
-    // em vez de deixar o throw cru cair no error boundary genérico da página.
+    // P2003 = viola��o de FK: o servi�o est� referenciado por agendamentos
+    // existentes (Appointment.serviceId � RESTRICT). Retorna mensagem amig�vel
+    // em vez de deixar o throw cru cair no error boundary gen�rico da p�gina.
     if (
       err instanceof Prisma.PrismaClientKnownRequestError &&
       err.code === "P2003"
     ) {
       return {
         error:
-          "Este serviço está em uso em agendamentos existentes. Desative-o em vez de excluir.",
+          "Este servi�o est� em uso em agendamentos existentes. Desative-o em vez de excluir.",
       };
     }
     throw err;
@@ -156,13 +156,13 @@ export async function deleteService(
 }
 
 export async function toggleServiceActive(serviceId: string) {
-  const membership = await requireRole("owner");
+  const membership = await requireRole("admin");
 
   const service = await db.service.findFirst({
     where: { id: serviceId, barbershopId: membership.barbershopId },
   });
 
-  if (!service) throw new Error("Serviço não encontrado.");
+  if (!service) throw new Error("Servi�o n�o encontrado.");
 
   await db.service.update({
     where: { id: serviceId },
@@ -172,21 +172,21 @@ export async function toggleServiceActive(serviceId: string) {
   revalidatePath("/dashboard/settings");
 }
 
-// ─── INFORMAÇÕES BÁSICAS ──────────────────────────────────────────────────────
+// --- INFORMA��ES B�SICAS ------------------------------------------------------
 
 export async function updateBasicInfo(_: unknown, formData: FormData) {
-  const membership = await requireRole("owner");
+  const membership = await requireRole("admin");
 
   try {
     const name = String(formData.get("name") || "").trim();
-    // Telefone persistido como dígitos (o PhoneInput já envia dígitos).
+    // Telefone persistido como d�gitos (o PhoneInput j� envia d�gitos).
     const phone = String(formData.get("phone") || "").replace(/\D/g, "");
     const city = String(formData.get("city") || "").trim();
     const street = String(formData.get("street") || "").trim();
     const neighborhood = String(formData.get("neighborhood") || "").trim();
     const cep = String(formData.get("cep") || "").replace(/\D/g, "");
 
-    if (!name) return { error: "Nome da barbearia é obrigatório." };
+    if (!name) return { error: "Nome da barbearia � obrigat�rio." };
 
     await db.barbershop.update({
       where: { id: membership.barbershopId },
@@ -203,15 +203,15 @@ export async function updateBasicInfo(_: unknown, formData: FormData) {
     revalidatePath("/dashboard/settings");
     return { success: true };
   } catch (err) {
-    log.error("erro ao salvar informações básicas", { barbershopId: membership.barbershopId }, err);
-    return { error: "Erro ao salvar informações." };
+    log.error("erro ao salvar informa��es b�sicas", { barbershopId: membership.barbershopId }, err);
+    return { error: "Erro ao salvar informa��es." };
   }
 }
 
-// ─── HORÁRIOS DE FUNCIONAMENTO ────────────────────────────────────────────────
+// --- HOR�RIOS DE FUNCIONAMENTO ------------------------------------------------
 
 export async function updateBusinessHours(_: unknown, formData: FormData) {
-  const membership = await requireRole("owner");
+  const membership = await requireRole("admin");
 
   try {
     const businessHours = await db.businessHour.findMany({
@@ -236,23 +236,23 @@ export async function updateBusinessHours(_: unknown, formData: FormData) {
     revalidatePath("/dashboard/settings");
     return { success: true };
   } catch (err) {
-    log.error("erro ao salvar horários de funcionamento", { barbershopId: membership.barbershopId }, err);
-    return { error: "Erro ao salvar horários." };
+    log.error("erro ao salvar hor�rios de funcionamento", { barbershopId: membership.barbershopId }, err);
+    return { error: "Erro ao salvar hor�rios." };
   }
 }
 
-// ─── DADOS PESSOAIS DO OWNER ──────────────────────────────────────────────────
+// --- DADOS PESSOAIS DO OWNER --------------------------------------------------
 
-// ─── PIN DE SEGURANÇA PARA REABRIR COMANDAS ──────────────────────────────────
+// --- PIN DE SEGURAN�A PARA REABRIR COMANDAS ----------------------------------
 
 export async function updateReopenPin(
   pin: string,
 ): Promise<{ success: true; message: string } | { success: false; error: string }> {
-  const membership = await requireRole("owner");
+  const membership = await requireRole("admin");
 
   const cleaned = pin.replace(/\D/g, "");
   if (cleaned.length < 4 || cleaned.length > 6) {
-    return { success: false, error: "PIN deve ter entre 4 e 6 dígitos numéricos." };
+    return { success: false, error: "PIN deve ter entre 4 e 6 d�gitos num�ricos." };
   }
 
   const hash = await bcrypt.hash(cleaned, 10);
@@ -265,10 +265,10 @@ export async function updateReopenPin(
   return { success: true, message: "PIN configurado com sucesso." };
 }
 
-// ─── DADOS PESSOAIS DO OWNER ──────────────────────────────────────────────────
+// --- DADOS PESSOAIS DO OWNER --------------------------------------------------
 
 export async function updatePersonalInfo(_: unknown, formData: FormData) {
-  const membership = await requireRole("owner");
+  const membership = await requireRole("admin");
 
   try {
     const name = String(formData.get("name") || "").trim();
@@ -277,11 +277,11 @@ export async function updatePersonalInfo(_: unknown, formData: FormData) {
     const phone =
       String(formData.get("phone") || "").replace(/\D/g, "") || null;
 
-    if (!name) return { error: "Nome é obrigatório." };
+    if (!name) return { error: "Nome � obrigat�rio." };
 
-    // Checagem antecipada de CPF duplicado (mesmo padrão do onboarding). Exclui
-    // o próprio owner (currentUserId) — sem isso, salvar sem mudar o CPF
-    // acusaria falso positivo contra a própria conta.
+    // Checagem antecipada de CPF duplicado (mesmo padr�o do onboarding). Exclui
+    // o pr�prio owner (currentUserId) � sem isso, salvar sem mudar o CPF
+    // acusaria falso positivo contra a pr�pria conta.
     if (cpf) {
       const { available } = await checkCpfAvailable(cpf, membership.userId);
       if (!available) return { error: CPF_TAKEN_MESSAGE };
@@ -306,7 +306,7 @@ export async function updatePersonalInfo(_: unknown, formData: FormData) {
     revalidatePath("/dashboard/settings");
     return { success: true };
   } catch (err) {
-    // Rede de segurança: corrida entre a pré-checagem e o update.
+    // Rede de seguran�a: corrida entre a pr�-checagem e o update.
     if (
       err instanceof Prisma.PrismaClientKnownRequestError &&
       err.code === "P2002"
@@ -326,14 +326,14 @@ export async function updatePersonalInfo(_: unknown, formData: FormData) {
   }
 }
 
-// ── RANKING TV — METAS & PIN ──────────────────────────────────────
+// -- RANKING TV � METAS & PIN --------------------------------------
 
 // Upsert meta geral da barbearia (valor em centavos)
 export async function upsertBarbershopGoal(
   period: GoalPeriod,
   targetInCents: number,
 ) {
-  const membership = await requireRole(["owner"]);
+  const membership = await requireRole(["admin"]);
   const barbershopId = membership.barbershopId;
   await requireModuleAccess(barbershopId, "tv");
 
@@ -346,21 +346,21 @@ export async function upsertBarbershopGoal(
   revalidatePath("/dashboard/settings");
 }
 
-// Upsert meta individual de profissional (quantidade de serviços)
+// Upsert meta individual de profissional (quantidade de servi�os)
 export async function upsertProfessionalGoal(
   professionalId: string,
   period: GoalPeriod,
   targetServices: number,
 ) {
-  const membership = await requireRole(["owner"]);
+  const membership = await requireRole(["admin"]);
   const barbershopId = membership.barbershopId;
   await requireModuleAccess(barbershopId, "tv");
 
-  // Garante que o profissional pertence à barbearia
+  // Garante que o profissional pertence � barbearia
   const professional = await db.professional.findFirst({
     where: { id: professionalId, barbershopId },
   });
-  if (!professional) throw new Error("Profissional não encontrado.");
+  if (!professional) throw new Error("Profissional n�o encontrado.");
 
   await db.professionalGoal.upsert({
     where: { professionalId_period: { professionalId, period } },
@@ -371,23 +371,23 @@ export async function upsertProfessionalGoal(
   revalidatePath("/dashboard/settings");
 }
 
-// Gera (ou regenera) PIN de 6 dígitos globalmente único para a barbearia
+// Gera (ou regenera) PIN de 6 d�gitos globalmente �nico para a barbearia
 export async function generateTvPin(): Promise<string> {
-  const membership = await requireRole(["owner"]);
+  const membership = await requireRole(["admin"]);
   const barbershopId = membership.barbershopId;
   await requireModuleAccess(barbershopId, "tv");
 
   let pin: string;
   let attempts = 0;
   while (true) {
-    // 6 dígitos: 000000–999999
+    // 6 d�gitos: 000000�999999
     pin = String(Math.floor(Math.random() * 1_000_000)).padStart(6, "0");
     const conflict = await db.barbershop.findFirst({
       where: { tvPin: pin },
     });
     if (!conflict || conflict.id === barbershopId) break;
     if (++attempts > 20) {
-      throw new Error("Não foi possível gerar PIN único. Tente novamente.");
+      throw new Error("N�o foi poss�vel gerar PIN �nico. Tente novamente.");
     }
   }
 
@@ -402,7 +402,7 @@ export async function generateTvPin(): Promise<string> {
 
 // Revoga (deleta) um device TV pareado
 export async function revokeTvDevice(deviceId: string) {
-  const membership = await requireRole(["owner"]);
+  const membership = await requireRole(["admin"]);
   const barbershopId = membership.barbershopId;
   await requireModuleAccess(barbershopId, "tv");
 
@@ -413,11 +413,11 @@ export async function revokeTvDevice(deviceId: string) {
   revalidatePath("/dashboard/settings");
 }
 
-// ─── FOTO DE CAPA DA BARBEARIA ────────────────────────────────────────────────
-// Espelha o padrão de uploadProfessionalAvatar: RBAC owner, barbershopId do
-// membership, uploadImageToBlob reusado, del() da imagem antiga só depois do
-// upload novo confirmado, e revalidação da página pública além do Settings.
-// A compressão do arquivo acontece no CLIENTE (compressImageFile, maxSide 1600).
+// --- FOTO DE CAPA DA BARBEARIA ------------------------------------------------
+// Espelha o padr�o de uploadProfessionalAvatar: RBAC owner, barbershopId do
+// membership, uploadImageToBlob reusado, del() da imagem antiga s� depois do
+// upload novo confirmado, e revalida��o da p�gina p�blica al�m do Settings.
+// A compress�o do arquivo acontece no CLIENTE (compressImageFile, maxSide 1600).
 
 export type CoverUploadResult =
   | { success: true; coverPhotoUrl: string }
@@ -429,7 +429,7 @@ const MAX_COVER_BYTES = 10 * 1024 * 1024; // 10 MB
 export async function uploadBarbershopCover(
   formData: FormData,
 ): Promise<CoverUploadResult> {
-  const membership = await requireRole("owner");
+  const membership = await requireRole("admin");
   const barbershopId = membership.barbershopId;
 
   const barbershop = await db.barbershop.findFirst({
@@ -437,12 +437,12 @@ export async function uploadBarbershopCover(
     select: { coverPhotoUrl: true, slug: true },
   });
   if (!barbershop) {
-    return { success: false, error: "Barbearia não encontrada." };
+    return { success: false, error: "Barbearia n�o encontrada." };
   }
 
   const file = formData.get("cover");
   if (!(file instanceof File)) {
-    return { success: false, error: "Arquivo inválido." };
+    return { success: false, error: "Arquivo inv�lido." };
   }
 
   const uploaded = await uploadImageToBlob({
@@ -455,7 +455,7 @@ export async function uploadBarbershopCover(
     return { success: false, error: uploaded.error };
   }
 
-  // Remove a capa antiga só depois do upload novo ter sido confirmado.
+  // Remove a capa antiga s� depois do upload novo ter sido confirmado.
   if (barbershop.coverPhotoUrl) {
     try { await del(barbershop.coverPhotoUrl); } catch {}
   }
@@ -472,7 +472,7 @@ export async function uploadBarbershopCover(
 }
 
 export async function removeBarbershopCover(): Promise<CoverUploadResult> {
-  const membership = await requireRole("owner");
+  const membership = await requireRole("admin");
   const barbershopId = membership.barbershopId;
 
   const barbershop = await db.barbershop.findFirst({
@@ -480,7 +480,7 @@ export async function removeBarbershopCover(): Promise<CoverUploadResult> {
     select: { coverPhotoUrl: true, slug: true },
   });
   if (!barbershop) {
-    return { success: false, error: "Barbearia não encontrada." };
+    return { success: false, error: "Barbearia n�o encontrada." };
   }
 
   if (barbershop.coverPhotoUrl) {
@@ -498,12 +498,12 @@ export async function removeBarbershopCover(): Promise<CoverUploadResult> {
   return { success: true, coverPhotoUrl: "" };
 }
 
-// ─── FOTO DE PERFIL / LOGO DA BARBEARIA ───────────────────────────────────────
-// Espelha 1:1 o padrão da capa (uploadBarbershopCover): RBAC owner,
+// --- FOTO DE PERFIL / LOGO DA BARBEARIA ---------------------------------------
+// Espelha 1:1 o padr�o da capa (uploadBarbershopCover): RBAC owner,
 // barbershopId do membership, uploadImageToBlob reusado, del() da imagem antiga
-// só depois do upload novo confirmado, revalidação da página pública + Settings.
-// A compressão acontece no CLIENTE (compressImageFile, maxSide 800 — imagem
-// pequena/quadrada, não precisa de 1600 como a capa).
+// s� depois do upload novo confirmado, revalida��o da p�gina p�blica + Settings.
+// A compress�o acontece no CLIENTE (compressImageFile, maxSide 800 � imagem
+// pequena/quadrada, n�o precisa de 1600 como a capa).
 
 export type LogoUploadResult =
   | { success: true; logoUrl: string }
@@ -515,7 +515,7 @@ const MAX_LOGO_BYTES = 10 * 1024 * 1024; // 10 MB
 export async function uploadBarbershopLogo(
   formData: FormData,
 ): Promise<LogoUploadResult> {
-  const membership = await requireRole("owner");
+  const membership = await requireRole("admin");
   const barbershopId = membership.barbershopId;
 
   const barbershop = await db.barbershop.findFirst({
@@ -523,12 +523,12 @@ export async function uploadBarbershopLogo(
     select: { logoUrl: true, slug: true },
   });
   if (!barbershop) {
-    return { success: false, error: "Barbearia não encontrada." };
+    return { success: false, error: "Barbearia n�o encontrada." };
   }
 
   const file = formData.get("logo");
   if (!(file instanceof File)) {
-    return { success: false, error: "Arquivo inválido." };
+    return { success: false, error: "Arquivo inv�lido." };
   }
 
   const uploaded = await uploadImageToBlob({
@@ -541,7 +541,7 @@ export async function uploadBarbershopLogo(
     return { success: false, error: uploaded.error };
   }
 
-  // Remove o logo antigo só depois do upload novo ter sido confirmado.
+  // Remove o logo antigo s� depois do upload novo ter sido confirmado.
   if (barbershop.logoUrl) {
     try { await del(barbershop.logoUrl); } catch {}
   }
@@ -558,7 +558,7 @@ export async function uploadBarbershopLogo(
 }
 
 export async function removeBarbershopLogo(): Promise<LogoUploadResult> {
-  const membership = await requireRole("owner");
+  const membership = await requireRole("admin");
   const barbershopId = membership.barbershopId;
 
   const barbershop = await db.barbershop.findFirst({
@@ -566,7 +566,7 @@ export async function removeBarbershopLogo(): Promise<LogoUploadResult> {
     select: { logoUrl: true, slug: true },
   });
   if (!barbershop) {
-    return { success: false, error: "Barbearia não encontrada." };
+    return { success: false, error: "Barbearia n�o encontrada." };
   }
 
   if (barbershop.logoUrl) {

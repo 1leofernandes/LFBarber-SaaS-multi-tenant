@@ -5,13 +5,13 @@ import { getRelatorioData } from "./actions";
 import { RelatoriosClient } from "./relatorios-client";
 
 export default async function RelatoriosPage() {
-  await requireRole(["owner", "reception"]);
+  await requireRole(["admin"]);
 
   const dadosIniciais = await getRelatorioData("mes");
 
   return (
     <div className="p-6 space-y-6">
-      {/* Cabe√ßalho */}
+      {/* CabeÁalho */}
       <div className="flex items-center gap-3">
         <div
           style={{
@@ -32,10 +32,10 @@ export default async function RelatoriosPage() {
             className="text-xl font-bold"
             style={{ color: "var(--text-primary)" }}
           >
-            Relat√≥rios
+            RelatÛrios
           </h1>
           <p className="text-sm" style={{ color: "var(--text-tertiary)" }}>
-            An√°lise de faturamento, servi√ßos e desempenho
+            An·lise de faturamento, serviÁos e desempenho
           </p>
         </div>
       </div>

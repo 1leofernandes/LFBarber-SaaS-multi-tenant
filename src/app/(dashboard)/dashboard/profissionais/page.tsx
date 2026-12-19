@@ -5,12 +5,12 @@ import { requireRole } from "@/lib/permissions";
 import { getProfessionalsData } from "./actions";
 import { ProfissionaisClient } from "./profissionais-client";
 
-export const metadata = { title: "Profissionais â€” LIVO" };
+export const metadata = { title: "Profissionais — LIVO" };
 
 export default async function ProfissionaisPage() {
-  // Gate no TOPO da page (antes sÃ³ existia dentro de getProfessionalsData) â€”
-  // corrige a divergÃªncia de padrÃ£o. requireRole("owner") = mesma restriÃ§Ã£o da action.
-  const membership = await requireRole("owner");
+  // Gate no TOPO da page (antes só existia dentro de getProfessionalsData) —
+  // corrige a divergência de padrão. requireRole("admin") = mesma restrição da action.
+  const membership = await requireRole("admin");
   if (!(await hasModuleAccess(membership.barbershopId, "profissionais"))) {
     redirect("/dashboard/assinar");
   }

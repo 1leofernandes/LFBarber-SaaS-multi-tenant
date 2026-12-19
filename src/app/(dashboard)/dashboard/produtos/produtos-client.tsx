@@ -53,7 +53,7 @@ const REASON_LABELS: Record<StockMovementReason, string> = {
   comanda_use: "Uso em Comanda",
   manual_adjustment: "Ajuste Manual",
   loss: "Perda / Quebra",
-  return: "Devolução",
+  return: "Devolu��o",
 };
 const REASON_COLORS: Record<StockMovementReason, string> = {
   purchase: "text-green-400",
@@ -85,7 +85,7 @@ function CategoryModal({
 
   function handleSubmit() {
     if (!name.trim()) {
-      setError("Nome é obrigatório.");
+      setError("Nome � obrigat�rio.");
       return;
     }
     startTransition(async () => {
@@ -156,7 +156,7 @@ function ProductModal({
 
   function handleSubmit() {
     if (!name.trim()) {
-      setError("Nome é obrigatório.");
+      setError("Nome � obrigat�rio.");
       return;
     }
     startTransition(async () => {
@@ -215,7 +215,7 @@ function ProductModal({
           autoFocus
         />
         <Input
-          label="Descrição"
+          label="Descri��o"
           type="text"
           value={description}
           onChange={(e) => setDescription(e.target.value)}
@@ -262,7 +262,7 @@ function ProductModal({
               onChange={(e) => setStock(e.target.value)}
             />
             <Input
-              label="Alerta mínimo"
+              label="Alerta m�nimo"
               type="number"
               min="0"
               value={minAlert}
@@ -273,7 +273,7 @@ function ProductModal({
         {product && (
           <div>
             <Input
-              label="Alerta mínimo de estoque"
+              label="Alerta m�nimo de estoque"
               type="number"
               min="0"
               value={minAlert}
@@ -283,7 +283,7 @@ function ProductModal({
               className="mt-1 text-xs"
               style={{ color: "var(--text-tertiary)" }}
             >
-              Você recebe alerta quando o estoque cair abaixo deste número.
+              Voc� recebe alerta quando o estoque cair abaixo deste n�mero.
             </p>
           </div>
         )}
@@ -349,7 +349,7 @@ function StockModal({
   function handleSubmit() {
     const qty = parseInt(quantity || "0", 10);
     if (!qty || qty <= 0) {
-      setError("Informe uma quantidade válida maior que zero.");
+      setError("Informe uma quantidade v�lida maior que zero.");
       return;
     }
     const finalQty = isEntry ? qty : -qty;
@@ -426,7 +426,7 @@ function StockModal({
           className={`flex items-center justify-center gap-2 rounded-lg py-2.5 text-sm font-semibold transition-all ${!isEntry ? "bg-red-500/20 border border-red-500/50 text-red-400" : "text-[#6E6E78] hover:text-white"}`}
           style={isEntry ? { border: "1px solid var(--border)" } : {}}
         >
-          <TrendingDown size={16} /> Saída
+          <TrendingDown size={16} /> Sa�da
         </button>
       </div>
 
@@ -459,7 +459,7 @@ function StockModal({
           </Select>
         </div>
         <Input
-          label="Observação (opcional)"
+          label="Observa��o (opcional)"
           type="text"
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
@@ -503,7 +503,7 @@ function StockModal({
             <History size={14} />
             {loadingHistory
               ? "Carregando..."
-              : "Ver histórico de movimentações"}
+              : "Ver hist�rico de movimenta��es"}
           </button>
         ) : (
           <div>
@@ -511,7 +511,7 @@ function StockModal({
               className="mb-3 text-sm font-semibold"
               style={{ color: "var(--text-secondary)" }}
             >
-              Histórico recente
+              Hist�rico recente
             </p>
             <div className="space-y-2 max-h-48 overflow-y-auto">
               {history.length === 0 && (
@@ -519,7 +519,7 @@ function StockModal({
                   className="text-center text-sm"
                   style={{ color: "var(--text-tertiary)" }}
                 >
-                  Nenhuma movimentação ainda.
+                  Nenhuma movimenta��o ainda.
                 </p>
               )}
               {history.map((m) => (
@@ -590,7 +590,7 @@ export function ProdutosClient({ products, categories, role }: Props) {
   const [deletingCatId, setDeletingCatId] = useState<string | null>(null);
   const [, startTransition] = useTransition();
 
-  const canEdit = role === "owner" || role === "reception";
+  const canEdit = role === "admin" || role === "admin";
 
   const filtered = products.filter((p) => {
     const matchSearch =
@@ -917,7 +917,7 @@ export function ProdutosClient({ products, categories, role }: Props) {
                         className="text-xs"
                         style={{ color: "var(--text-tertiary)" }}
                       >
-                        mín. {p.minStockAlert}
+                        m�n. {p.minStockAlert}
                       </p>
                     </div>
                     {canEdit && (

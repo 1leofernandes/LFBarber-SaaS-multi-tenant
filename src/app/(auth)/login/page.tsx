@@ -23,7 +23,6 @@ export default function LoginPage() {
         email: formData.get("email"),
         password: formData.get("password"),
         redirect: false,
-        callbackUrl: "/dashboard",
       });
 
       if (result?.error) {
@@ -31,7 +30,7 @@ export default function LoginPage() {
         return;
       }
 
-      window.location.href = "/dashboard";
+      window.location.href = "/auth/continue";
     });
   }
 
@@ -74,7 +73,7 @@ export default function LoginPage() {
         size="lg"
         className="w-full mb-6"
         type="button"
-        onClick={() => signIn("google", { callbackUrl: "/dashboard" })}
+        onClick={() => signIn("google", { callbackUrl: "/auth/continue" })}
       >
         <svg width="18" height="18" viewBox="0 0 24 24">
           <path

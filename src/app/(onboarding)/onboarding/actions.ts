@@ -12,9 +12,9 @@ import { normalizeReferralCode } from "@/lib/referral";
 import { PRESET_SERVICES } from "./data";
 
 // Checagem antecipada de CPF para o Passo 1 do onboarding: permite bloquear o
-// avan√ßo para o Passo 2 antes do usu√°rio preencher o endere√ßo inteiro. Reusa a
+// avanÁo para o Passo 2 antes do usu·rio preencher o endereÁo inteiro. Reusa a
 // mesma query/mensagem da checagem final. Server Action (Node), chamada pelo
-// client no clique de "Pr√≥ximo".
+// client no clique de "PrÛximo".
 export async function validateCpfStepAction(
   cpf: string,
 ): Promise<{ error?: string }> {
@@ -28,7 +28,7 @@ function slugify(text: string): string {
   return text
     .toLowerCase()
     .normalize("NFD")
-    .replace(/[ÃÄ-ÕØ]/g, "")
+    .replace(/[`-?]/g, "")
     .replace(/[^a-z0-9\s-]/g, "")
     .trim()
     .replace(/\s+/g, "-")
@@ -61,15 +61,15 @@ export async function createBarbershop(
     (formData.get("landline") as string)?.replace(/\D/g, "") || null;
 
   if (!fullName || !barbershopName || !slugInput || !phone) {
-    return { error: "Preencha todos os campos obrigat√≥rios." };
+    return { error: "Preencha todos os campos obrigatÛrios." };
   }
   if (!street || !neighborhood || !cep || !city) {
-    return { error: "Endere√ßo completo √© obrigat√≥rio." };
+    return { error: "EndereÁo completo È obrigatÛrio." };
   }
 
-  // Usu√°rio que j√° possui barbearia n√£o est√° num erro: √© um estado v√°lido.
+  // Usu·rio que j· possui barbearia n„o est· num erro: È um estado v·lido.
   // Sem esta guarda, tx.barbershop.create dispararia P2002 em ownerId (@unique)
-  // numa resubmiss√£o. Redireciona direto para o painel.
+  // numa resubmiss„o. Redireciona direto para o painel.
   const ownedShop = await db.barbershop.findUnique({
     where: { ownerId: userId },
     select: { id: true },
@@ -83,19 +83,19 @@ export async function createBarbershop(
   const existing = await db.barbershop.findUnique({ where: { slug } });
   if (existing) {
     return {
-      error: "Este nome de barbearia j√° est√° em uso. Escolha um nome diferente.",
+      error: "Este nome de barbearia j· est· em uso. Escolha um nome diferente.",
     };
   }
 
   if (cpfRaw) {
-    // Rede de seguran√ßa (tamb√©m cobre corrida entre Passo 1 e submiss√£o).
+    // Rede de seguranÁa (tambÈm cobre corrida entre Passo 1 e submiss„o).
     const { available } = await checkCpfAvailable(cpfRaw, userId);
     if (!available) {
       return { error: CPF_TAKEN_MESSAGE };
     }
   }
   if (birthDateRaw && birthDateRaw.length < 10) {
-    return { error: "Data de nascimento inv√°lida." };
+    return { error: "Data de nascimento inv·lida." };
   }
 
   let birthDate: Date | null = null;
@@ -106,19 +106,19 @@ export async function createBarbershop(
     }
   }
 
-  // Plano escolhido no onboarding ‚Äî valida√ß√£o server-side (whitelist), nunca
+  // Plano escolhido no onboarding ó validaÁ„o server-side (whitelist), nunca
   // confiar cru no valor do client. Default seguro = "start".
   const rawPlan = formData.get("plan");
   const plan = rawPlan === "pro" ? "pro" : "start";
 
   // Trial diferenciado por plano (START 7d, PRO 15d).
-  // Valor vem da fonte √∫nica TRIAL_DAYS (compartilhada com a landing).
+  // Valor vem da fonte ˙nica TRIAL_DAYS (compartilhada com a landing).
   const trialDays = TRIAL_DAYS[plan];
   const trialEndsAt = new Date();
   trialEndsAt.setDate(trialEndsAt.getDate() + trialDays);
 
-  // Programa Embaixadores (A4): resolve o c√≥digo de indica√ß√£o (?ref=) para o id
-  // da barbearia indicadora. Valida√ß√£o SILENCIOSA ‚Äî c√≥digo ausente, inv√°lido ou
+  // Programa Embaixadores (A4): resolve o cÛdigo de indicaÁ„o (?ref=) para o id
+  // da barbearia indicadora. ValidaÁ„o SILENCIOSA ó cÛdigo ausente, inv·lido ou
   // adulterado apenas resulta em referredByBarbershopId null; NUNCA bloqueia o
   // onboarding. Lookup indexado por referralCode (@unique): barato e seguro.
   const ref = normalizeReferralCode(formData.get("ref") as string | null);
@@ -176,7 +176,7 @@ export async function createBarbershop(
 
       await tx.membership.create({
         data: {
-          role: "owner",
+          role: "admin",
           userId,
           barbershopId: barbershop.id,
           professionalId: professional.id,
@@ -211,7 +211,7 @@ export async function createBarbershop(
     // Sessao-zumbi: JWT valido apontando para um user que nao existe mais no
     // banco. O tx.user.update lanca P2025. Em vez de quebrar no error boundary,
     // faz logout limpo e manda para /login. signOut lanca NEXT_REDIRECT
-    // (controle de fluxo), que propaga normalmente ‚Äî nao ha catch ao redor
+    // (controle de fluxo), que propaga normalmente ó nao ha catch ao redor
     // deste bloco que possa engoli-lo.
     if (
       err instanceof Prisma.PrismaClientKnownRequestError &&
@@ -245,7 +245,7 @@ export async function createBarbershop(
       });
 
       // ownerId: outra requisicao criou a barbearia entre o pre-check e o
-      // create. Estado valido ‚Äî segue para o painel.
+      // create. Estado valido ó segue para o painel.
       if (hits("ownerId")) {
         redirect("/dashboard");
       }
@@ -255,11 +255,11 @@ export async function createBarbershop(
       if (hits("slug")) {
         return {
           error:
-            "Este nome de barbearia j√° est√° em uso. Escolha um nome diferente.",
+            "Este nome de barbearia j· est· em uso. Escolha um nome diferente.",
         };
       }
       return {
-        error: "Alguns dados j√° est√£o cadastrados. Revise e tente novamente.",
+        error: "Alguns dados j· est„o cadastrados. Revise e tente novamente.",
       };
     }
 

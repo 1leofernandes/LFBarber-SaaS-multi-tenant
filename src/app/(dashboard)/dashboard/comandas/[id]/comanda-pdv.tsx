@@ -136,8 +136,8 @@ export default function ComandaPDV({
   const [reopenError, setReopenError] = useState("");
 
   const isReadOnly = comanda.status !== "open";
-  const canCancel = role === "owner" || role === "reception";
-  const canReopen = role === "owner" || role === "reception";
+  const canCancel = role === "admin" || role === "admin";
+  const canReopen = role === "admin" || role === "admin";
 
   async function refresh() {
     const updated = await getComanda(comanda.id);

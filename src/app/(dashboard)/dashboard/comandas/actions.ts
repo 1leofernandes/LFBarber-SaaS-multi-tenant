@@ -40,7 +40,7 @@ export type ComandaWithItems = Prisma.ComandaGetPayload<{
   };
 }>;
 
-// ─── LISTAR COMANDAS ────────────────────────────────────────────────────────
+// --- LISTAR COMANDAS --------------------------------------------------------
 
 export async function getComandas(
   filtro: "abertas" | "hoje" | "fechadas" | "todas" = "abertas",
@@ -82,7 +82,7 @@ export async function getComandas(
   return comandas;
 }
 
-// ─── BUSCAR COMANDA ÚNICA ────────────────────────────────────────────────────
+// --- BUSCAR COMANDA �NICA ----------------------------------------------------
 
 export async function getComanda(id: string) {
   const membership = await requireMembership();
@@ -105,8 +105,8 @@ export async function getComanda(id: string) {
 
   if (!comanda) return null;
 
-  // Assinatura ativa do cliente da comanda (se houver) — para o PDV oferecer
-  // os serviços cobertos pelo plano e exibir o saldo do ciclo corrente.
+  // Assinatura ativa do cliente da comanda (se houver) � para o PDV oferecer
+  // os servi�os cobertos pelo plano e exibir o saldo do ciclo corrente.
   const now = new Date();
   const activeSubscription = comanda.clientId
     ? await db.clientSubscription.findFirst({
@@ -137,7 +137,7 @@ export async function getComanda(id: string) {
       })
     : null;
 
-  // Pacotes pagos do cliente com saldo disponivel (Etapa 4) — reusa a query
+  // Pacotes pagos do cliente com saldo disponivel (Etapa 4) � reusa a query
   // de saldo da Etapa 3 (getClientPackagesForClient), sem duplicar. So entram
   // no PDV os pacotes pagos, nao expirados e com saldo > 0 em algum servico.
   const activePackages = comanda.clientId
@@ -156,7 +156,7 @@ export type ComandaWithSubscription = NonNullable<
   Awaited<ReturnType<typeof getComanda>>
 >;
 
-// ─── ABRIR COMANDA ───────────────────────────────────────────────────────────
+// --- ABRIR COMANDA -----------------------------------------------------------
 
 export async function abrirComanda(data: {
   professionalId: string;
@@ -164,8 +164,8 @@ export async function abrirComanda(data: {
   clientName: string;
   notes?: string;
   appointmentId?: string;
-  // serviceId removido: quando appointmentId é fornecido, serviços são buscados
-  // diretamente da tabela appointment_services (snapshots já gravados na criação).
+  // serviceId removido: quando appointmentId � fornecido, servi�os s�o buscados
+  // diretamente da tabela appointment_services (snapshots j� gravados na cria��o).
 }) {
   const membership = await requireMembership();
 
@@ -173,7 +173,7 @@ export async function abrirComanda(data: {
     membership.role === MemberRole.barber &&
     membership.professionalId !== data.professionalId
   ) {
-    throw new Error("Barbeiro só pode abrir comanda para si mesmo.");
+    throw new Error("Barbeiro s� pode abrir comanda para si mesmo.");
   }
 
   if (data.appointmentId) {
@@ -197,7 +197,7 @@ export async function abrirComanda(data: {
     status: ComandaStatus.open,
   };
 
-  // Busca todos os AppointmentService quando há appointmentId — cria um ComandaItem por serviço.
+  // Busca todos os AppointmentService quando h� appointmentId � cria um ComandaItem por servi�o.
   const appointmentServices = data.appointmentId
     ? await db.appointmentService.findMany({
         where: { appointmentId: data.appointmentId },
@@ -246,7 +246,7 @@ export async function abrirComanda(data: {
   redirect(`/dashboard/comandas/${comanda.id}`);
 }
 
-// ─── ADICIONAR ITEM (SERVIÇO) ────────────────────────────────────────────────
+// --- ADICIONAR ITEM (SERVI�O) ------------------------------------------------
 
 export async function addServicoItem(comandaId: string, serviceId: string) {
   const membership = await requireMembership();
@@ -258,7 +258,7 @@ export async function addServicoItem(comandaId: string, serviceId: string) {
       status: ComandaStatus.open,
     },
   });
-  if (!comanda) throw new Error("Comanda não encontrada ou já fechada.");
+  if (!comanda) throw new Error("Comanda n�o encontrada ou j� fechada.");
 
   const service = await db.service.findFirst({
     where: {
@@ -267,7 +267,7 @@ export async function addServicoItem(comandaId: string, serviceId: string) {
       isActive: true,
     },
   });
-  if (!service) throw new Error("Serviço não encontrado.");
+  if (!service) throw new Error("Servi�o n�o encontrado.");
 
   await db.$transaction([
     db.comandaItem.create({
@@ -293,7 +293,7 @@ export async function addServicoItem(comandaId: string, serviceId: string) {
   revalidatePath(`/dashboard/comandas/${comandaId}`);
 }
 
-// ─── ADICIONAR ITEM (PRODUTO) ────────────────────────────────────────────────
+// --- ADICIONAR ITEM (PRODUTO) ------------------------------------------------
 
 export async function addProdutoItem(
   comandaId: string,
@@ -309,7 +309,7 @@ export async function addProdutoItem(
       status: ComandaStatus.open,
     },
   });
-  if (!comanda) throw new Error("Comanda não encontrada ou já fechada.");
+  if (!comanda) throw new Error("Comanda n�o encontrada ou j� fechada.");
 
   const product = await db.product.findFirst({
     where: {
@@ -318,7 +318,7 @@ export async function addProdutoItem(
       isActive: true,
     },
   });
-  if (!product) throw new Error("Produto não encontrado.");
+  if (!product) throw new Error("Produto n�o encontrado.");
 
   const total = product.priceInCents * quantity;
 
@@ -356,7 +356,7 @@ export async function addProdutoItem(
   revalidatePath(`/dashboard/comandas/${comandaId}`);
 }
 
-// ─── REMOVER ITEM ────────────────────────────────────────────────────────────
+// --- REMOVER ITEM ------------------------------------------------------------
 
 export async function removeItem(itemId: string, comandaId: string) {
   const membership = await requireMembership();
@@ -367,10 +367,10 @@ export async function removeItem(itemId: string, comandaId: string) {
   });
 
   if (!item || item.comanda.barbershopId !== membership.barbershopId) {
-    throw new Error("Item não encontrado.");
+    throw new Error("Item n�o encontrado.");
   }
   if (item.comanda.status !== ComandaStatus.open) {
-    throw new Error("Comanda já fechada.");
+    throw new Error("Comanda j� fechada.");
   }
 
   await db.$transaction([
@@ -384,7 +384,7 @@ export async function removeItem(itemId: string, comandaId: string) {
   revalidatePath(`/dashboard/comandas/${comandaId}`);
 }
 
-// ─── FECHAR COMANDA (com cálculo de comissões) ───────────────────────────────
+// --- FECHAR COMANDA (com c�lculo de comiss�es) -------------------------------
 
 export async function fecharComanda(
   comandaId: string,
@@ -404,10 +404,10 @@ export async function fecharComanda(
     },
   });
 
-  if (!comanda) throw new Error("Comanda não encontrada ou já fechada.");
+  if (!comanda) throw new Error("Comanda n�o encontrada ou j� fechada.");
   if (!payments.length) throw new Error("Informe ao menos uma forma de pagamento.");
 
-  // Buscar Professional para calcular comissão (campos vivem em Professional)
+  // Buscar Professional para calcular comiss�o (campos vivem em Professional)
   const profissional = await db.professional.findFirst({
     where: {
       id: comanda.professionalId,
@@ -416,7 +416,7 @@ export async function fecharComanda(
     },
   });
 
-  // Pré-carregar overrides por item (sem N+1 no loop abaixo)
+  // Pr�-carregar overrides por item (sem N+1 no loop abaixo)
   const serviceOverrides = new Map<string, number>();
   const productOverrides = new Map<string, number>();
   if (profissional) {
@@ -439,14 +439,14 @@ export async function fecharComanda(
   const sumPaid = payments.reduce((s, p) => s + p.amountInCents, 0);
   if (sumPaid !== totalFinal) {
     throw new Error(
-      `Total pago (R$ ${(sumPaid / 100).toFixed(2)}) não bate com o total da comanda (R$ ${(totalFinal / 100).toFixed(2)}).`,
+      `Total pago (R$ ${(sumPaid / 100).toFixed(2)}) n�o bate com o total da comanda (R$ ${(totalFinal / 100).toFixed(2)}).`,
     );
   }
 
   const closedAt = new Date();
 
   await db.$transaction(async (tx) => {
-    // 1. Calcular e gravar comissão em cada item
+    // 1. Calcular e gravar comiss�o em cada item
     // Prioridade: override por item > percentual fixo do Professional > null
     for (const item of comanda.items) {
       let pct: number | null = null;
@@ -465,7 +465,7 @@ export async function fecharComanda(
         pct = comboPct;
         value = Math.round((item.totalInCents * pct) / 100);
       } else if (item.clientSubscriptionId) {
-        // Camada plano de assinatura: serviço coberto pela mensalidade.
+        // Camada plano de assinatura: servi�o coberto pela mensalidade.
         // barberCommissionMode "fixed" => valor fixo por atendimento do
         // SubscriptionPlanItem; "none" => sem comissao. Tem precedencia sobre
         // override/global, depois do combo. Mantem pct = null (comissao em valor).
@@ -495,7 +495,7 @@ export async function fecharComanda(
         // uma base RATEADA do preco do pacote, ponderada por preco de tabela x
         // quantidade (mesmo espirito do rateio ponderado ja usado nos Combos):
         //   base_unidade = ClientPackage.priceInCents * precoServico / somaPesos
-        //   somaPesos    = Σ(precoServico_i * quantityTotal_i)
+        //   somaPesos    = S(precoServico_i * quantityTotal_i)
         // commissionPercent null => sem comissao (0). Mantem pct = null (valor).
         const clientPackage = await tx.clientPackage.findFirst({
           where: { id: item.clientPackageId },
@@ -592,7 +592,7 @@ export async function fecharComanda(
       });
     }
 
-    // 3. Fechar a comanda (paymentMethod = método predominante para compat. legado)
+    // 3. Fechar a comanda (paymentMethod = m�todo predominante para compat. legado)
     await tx.comanda.update({
       where: { id: comandaId },
       data: {
@@ -612,7 +612,7 @@ export async function fecharComanda(
       })),
     });
 
-    // 5. Sync: comanda fechada → appointment concluído (apenas se não finalizado)
+    // 5. Sync: comanda fechada ? appointment conclu�do (apenas se n�o finalizado)
     if (comanda.appointmentId) {
       await tx.appointment.updateMany({
         where: {
@@ -665,13 +665,13 @@ export async function fecharComanda(
   redirect(`/dashboard/comandas`);
 }
 
-// ─── REABRIR COMANDA COM PIN ──────────────────────────────────────────────────
+// --- REABRIR COMANDA COM PIN --------------------------------------------------
 
 export async function reabrirComanda(
   comandaId: string,
   pin: string,
 ): Promise<{ success: true } | { success: false; error: string }> {
-  const membership = await requireRole(["owner", "reception"]);
+  const membership = await requireRole(["admin"]);
 
   const [comanda, barbershop] = await Promise.all([
     db.comanda.findFirst({
@@ -684,12 +684,12 @@ export async function reabrirComanda(
     }),
   ]);
 
-  if (!comanda) return { success: false, error: "Comanda não encontrada." };
+  if (!comanda) return { success: false, error: "Comanda n�o encontrada." };
   if (comanda.status !== ComandaStatus.closed) {
     return { success: false, error: "Apenas comandas fechadas podem ser reabertas." };
   }
   if (!barbershop?.reopenPin) {
-    return { success: false, error: "Configure um PIN nas Configurações antes de reabrir comandas." };
+    return { success: false, error: "Configure um PIN nas Configura��es antes de reabrir comandas." };
   }
 
   const pinOk = await bcrypt.compare(pin, barbershop.reopenPin);
@@ -713,19 +713,19 @@ export async function reabrirComanda(
   return { success: true };
 }
 
-// ─── CANCELAR COMANDA ────────────────────────────────────────────────────────
+// --- CANCELAR COMANDA --------------------------------------------------------
 
 export async function cancelarComanda(comandaId: string) {
-  const membership = await requireRole(["owner"]);
+  const membership = await requireRole(["admin"]);
 
   const comanda = await db.comanda.findFirst({
     where: { id: comandaId, barbershopId: membership.barbershopId },
     include: { items: true },
   });
 
-  if (!comanda) throw new Error("Comanda não encontrada.");
+  if (!comanda) throw new Error("Comanda n�o encontrada.");
   if (comanda.status === ComandaStatus.cancelled)
-    throw new Error("Já cancelada.");
+    throw new Error("J� cancelada.");
 
   await db.$transaction(async (tx) => {
     // Estornar estoque apenas se estava fechada
@@ -755,7 +755,7 @@ export async function cancelarComanda(comandaId: string) {
       data: { status: ComandaStatus.cancelled },
     });
 
-    // Sync: comanda cancelada → appointment cancelado (apenas se não finalizado)
+    // Sync: comanda cancelada ? appointment cancelado (apenas se n�o finalizado)
     if (comanda.appointmentId) {
       await tx.appointment.updateMany({
         where: {
@@ -792,7 +792,7 @@ export async function cancelarComanda(comandaId: string) {
   redirect(`/dashboard/comandas`);
 }
 
-// ─── DADOS PARA COMISSÕES ─────────────────────────────────────────────────────
+// --- DADOS PARA COMISS�ES -----------------------------------------------------
 
 export type ResumoProf = {
   professionalId: string;
@@ -867,7 +867,7 @@ export async function getComissoesData(
     if (!porProfissional[pid]) {
       porProfissional[pid] = {
         professionalId: pid,
-        professionalName: comanda.professional?.name ?? "—",
+        professionalName: comanda.professional?.name ?? "�",
         totalComandas: 0,
         totalFaturamento: 0,
         totalComissaoServicos: 0,
@@ -910,9 +910,9 @@ export async function getComissoesData(
     }
   }
 
-  // Barbeiro nunca recebe faturamento agregado (nem o próprio): zeramos no
+  // Barbeiro nunca recebe faturamento agregado (nem o pr�prio): zeramos no
   // payload para que nenhum valor R$ de faturamento trafegue ou seja exibido.
-  // A comissão (própria) permanece intacta.
+  // A comiss�o (pr�pria) permanece intacta.
   if (membership.role === MemberRole.barber) {
     for (const resumoProf of Object.values(porProfissional)) {
       resumoProf.totalFaturamento = 0;
@@ -943,9 +943,9 @@ export const closeComanda = fecharComanda;
 export const cancelComanda = cancelarComanda;
 
 export const removeComandaItem = removeItem;
-// ─────────────────────────────────────────────────────────────
+// -------------------------------------------------------------
 // COMPATIBILIDADE PDV / NOVA COMANDA
-// ─────────────────────────────────────────────────────────────
+// -------------------------------------------------------------
 
 export async function getProfessionalsForComanda() {
   const membership = await requireMembership();
@@ -1025,7 +1025,7 @@ export async function getProductsForPDV() {
   });
 }
 
-// ─── addComboToComanda ────────────────────────────────────────────────────────
+// --- addComboToComanda --------------------------------------------------------
 // Explode um combo em ComandaItems individuais, rateando o preco do combo
 // proporcionalmente ao preco de lista de cada componente. A soma dos itens
 // criados e sempre exatamente igual ao priceInCents do combo.
@@ -1043,7 +1043,7 @@ export async function addComboToComanda(comandaId: string, comboId: string) {
       status: ComandaStatus.open,
     },
   });
-  if (!comanda) throw new Error("Comanda não encontrada ou já fechada.");
+  if (!comanda) throw new Error("Comanda n�o encontrada ou j� fechada.");
 
   // Carregar combo com componentes e precos atuais
   const combo = await db.combo.findFirst({
@@ -1057,8 +1057,8 @@ export async function addComboToComanda(comandaId: string, comboId: string) {
       },
     },
   });
-  if (!combo) throw new Error("Combo não encontrado ou inativo.");
-  if (combo.items.length === 0) throw new Error("Combo sem itens válidos.");
+  if (!combo) throw new Error("Combo n�o encontrado ou inativo.");
+  if (combo.items.length === 0) throw new Error("Combo sem itens v�lidos.");
 
   // Peso de cada item = preco_unitario x quantity. Permite o mesmo servico/
   // produto repetido (quantity > 1) e mantem o rateio fiel ao valor avulso.
@@ -1068,11 +1068,11 @@ export async function addComboToComanda(comandaId: string, comboId: string) {
     return unit * qty;
   });
   const listTotal = weights.reduce((a, b) => a + b, 0);
-  if (listTotal <= 0) throw new Error("Combo sem itens válidos para venda.");
+  if (listTotal <= 0) throw new Error("Combo sem itens v�lidos para venda.");
 
   const comboPrice = combo.priceInCents;
 
-  // ── Rateio proporcional PONDERADO por (preco x quantity) ───────────────────
+  // -- Rateio proporcional PONDERADO por (preco x quantity) -------------------
   // alloc_i = round(peso_i / listTotal * comboPrice)
   // residual somado a linha de MAIOR peso (garante soma exata = comboPrice)
   const allocs = weights.map((w) => Math.round((w / listTotal) * comboPrice));
@@ -1093,7 +1093,7 @@ export async function addComboToComanda(comandaId: string, comboId: string) {
     allocs[maxIdx] += residual;
   }
 
-  // ── Comissao do combo (campo separado, adicional as comissoes por item) ────
+  // -- Comissao do combo (campo separado, adicional as comissoes por item) ----
   // Se combo.commissionPercent != null: propaga para commissionPct de cada item
   // explodido. O fecharComanda hoje recalcula commissionPct/commissionValue a
   // partir das configuracoes do Professional; a integracao da comissao do combo
@@ -1118,7 +1118,7 @@ export async function addComboToComanda(comandaId: string, comboId: string) {
           type: item.type,
           serviceId: isService ? item.serviceId ?? null : null,
           productId: isService ? null : item.productId ?? null,
-          serviceName: isService ? item.service?.name ?? "Serviço" : "",
+          serviceName: isService ? item.service?.name ?? "Servi�o" : "",
           servicePrice: isService ? unitPrice : 0,
           productName: isService ? "" : item.product?.name ?? "Produto",
           productPrice: isService ? 0 : unitPrice,
@@ -1131,7 +1131,7 @@ export async function addComboToComanda(comandaId: string, comboId: string) {
       });
     }
 
-    // Recalcular total da comanda — mesmo padrao incremental das demais actions.
+    // Recalcular total da comanda � mesmo padrao incremental das demais actions.
     // A soma dos itens criados e exatamente comboPrice (rateio garante isso).
     await tx.comanda.update({
       where: { id: comandaId },
@@ -1143,7 +1143,7 @@ export async function addComboToComanda(comandaId: string, comboId: string) {
 }
 
 // ---------------------------------------------------------------------------
-// addPlanServiceToComanda — lança serviço coberto pelo plano na comanda
+// addPlanServiceToComanda � lan�a servi�o coberto pelo plano na comanda
 // ---------------------------------------------------------------------------
 
 export async function addPlanServiceToComanda(
@@ -1151,11 +1151,11 @@ export async function addPlanServiceToComanda(
   subscriptionId: string,
   serviceId: string
 ) {
-  const { barbershopId } = await requireRole(["owner", "reception", "barber"]);
+  const { barbershopId } = await requireRole(["admin", "barber"]);
 
   const now = new Date();
 
-  // Início e fim do ciclo atual (mês corrente, UTC)
+  // In�cio e fim do ciclo atual (m�s corrente, UTC)
   const periodStart = new Date(Date.UTC(
     now.getUTCFullYear(),
     now.getUTCMonth(),
@@ -1169,7 +1169,7 @@ export async function addPlanServiceToComanda(
   ));
 
   const result = await db.$transaction(async (tx) => {
-    // 1. Verificar comanda pertence à barbearia e está aberta
+    // 1. Verificar comanda pertence � barbearia e est� aberta
     const comanda = await tx.comanda.findFirst({
       where: { id: comandaId, barbershopId, status: "open" },
       select: { id: true, clientId: true },
@@ -1229,7 +1229,7 @@ export async function addPlanServiceToComanda(
       };
     }
 
-    // 4. Buscar dados do serviço para o item
+    // 4. Buscar dados do servi�o para o item
     const service = await tx.service.findUnique({
       where: { id: serviceId },
       select: { name: true, priceInCents: true },
@@ -1249,7 +1249,7 @@ export async function addPlanServiceToComanda(
         unitPriceInCents: 0,
         totalInCents: 0,
         clientSubscriptionId: subscriptionId,
-        // Comissão será resolvida no fecharComanda (Fase F4)
+        // Comiss�o ser� resolvida no fecharComanda (Fase F4)
       },
     });
 
@@ -1281,7 +1281,7 @@ export async function addPlanServiceToComanda(
 }
 
 // ---------------------------------------------------------------------------
-// addPackageServiceToComanda — lanca servico coberto pelo saldo de um Pacote
+// addPackageServiceToComanda � lanca servico coberto pelo saldo de um Pacote
 // pre-pago (Etapa 4). Espelha addPlanServiceToComanda, mas SEM janela de
 // periodo: o saldo e o contador direto quantityTotal/quantityUsed. So consome
 // pacote PAGO e nao expirado.
@@ -1292,7 +1292,7 @@ export async function addPackageServiceToComanda(
   clientPackageId: string,
   serviceId: string,
 ) {
-  const { barbershopId } = await requireRole(["owner", "reception", "barber"]);
+  const { barbershopId } = await requireRole(["admin", "barber"]);
 
   const now = new Date();
 
@@ -1328,7 +1328,7 @@ export async function addPackageServiceToComanda(
       return { error: "Servico nao encontrado neste pacote do cliente." };
     }
 
-    // 3. Pagamento e validade — so pacote PAGO e nao expirado consome
+    // 3. Pagamento e validade � so pacote PAGO e nao expirado consome
     if (packageItem.clientPackage.paymentStatus !== "paid") {
       return { error: "Este pacote esta pendente de pagamento." };
     }
@@ -1360,7 +1360,7 @@ export async function addPackageServiceToComanda(
       },
     });
 
-    // 6. Decremento direto do saldo — SEM upsert, SEM tabela de periodo
+    // 6. Decremento direto do saldo � SEM upsert, SEM tabela de periodo
     await tx.clientPackageItem.update({
       where: { id: packageItem.id },
       data: { quantityUsed: { increment: 1 } },

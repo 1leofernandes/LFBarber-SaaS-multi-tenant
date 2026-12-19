@@ -23,7 +23,7 @@ const PLAN_COLORS: Record<
   string,
   { bg: string; text: string; border: string }
 > = {
-  // START â€” tom neutro/cinza de "entrada" (distinto do vermelho do PRO e do
+  // START — tom neutro/cinza de "entrada" (distinto do vermelho do PRO e do
   // dourado do PRIME). Usa tokens existentes do Design System.
   start: {
     bg: "var(--bg-card-elevated)",
@@ -134,11 +134,11 @@ export default async function DashboardPage() {
   });
 
   // Fonte oficial de receita: Comandas fechadas (comanda.totalInCents).
-  // Appointments nÃ£o representam receita realizada.
-  // Faturamento agregado Ã© exclusivo do owner â€” para barber/recepÃ§Ã£o nÃ£o Ã©
+  // Appointments não representam receita realizada.
+  // Faturamento agregado é exclusivo do owner — para barber/recepção não é
   // computado nem passado adiante (evita vazar valor R$ no payload).
   let todayRevenue = 0;
-  if (membership.role === MemberRole.owner) {
+  if (membership.role === MemberRole.admin) {
     const { _sum: todaySum } = await db.comanda.aggregate({
       where: {
         barbershopId: barbershop.id,
@@ -166,8 +166,8 @@ export default async function DashboardPage() {
       ? await getComissoesData("mes_atual", membership.professionalId)
       : null;
 
-  // Contagem de serviÃ§os/produtos realizados pelo prÃ³prio barbeiro no mÃªs.
-  // Substitui o faturamento agregado (que o barbeiro nÃ£o pode ver).
+  // Contagem de serviços/produtos realizados pelo próprio barbeiro no mês.
+  // Substitui o faturamento agregado (que o barbeiro não pode ver).
   const meusCounts =
     membership.role === MemberRole.barber && membership.professionalId
       ? await getProfessionalMonthlyCounts(
@@ -177,20 +177,20 @@ export default async function DashboardPage() {
       : null;
 
   const analytics =
-    membership.role === MemberRole.owner
+    membership.role === MemberRole.admin
       ? await getDashboardAnalytics()
       : null;
 
-  // Checklist de configuraÃ§Ã£o inicial
+  // Checklist de configuração inicial
   const hasProfessionals = barbershop.professionals.length > 0;
   const hasServices = barbershop.services.length > 0;
   const hasAnyAppointment = barbershop._count.appointments > 0;
 
   // Passo "Completar cadastro": dados pessoais do owner (cpf/nascimento) +
-  // endereÃ§o da barbearia. SÃ³ consultados para owner (Ãºnico que vÃª o
-  // checklist) â€” evita query extra para barber/recepÃ§Ã£o.
+  // endereço da barbearia. Só consultados para owner (único que vê o
+  // checklist) — evita query extra para barber/recepção.
   const ownerPersonalData =
-    membership.role === MemberRole.owner
+    membership.role === MemberRole.admin
       ? await db.user.findUnique({
           where: { id: session.user.id },
           select: { cpf: true, birthDate: true },
@@ -204,9 +204,9 @@ export default async function DashboardPage() {
     barbershop.neighborhood
   );
 
-  // Passo "Confirmar plano": sem telemetria de interaÃ§Ã£o com a tela de planos
-  // hoje â€” tratado como concluÃ­do assim que o cadastro (passo anterior) Ã©
-  // completado, em vez de criar um campo de banco sÃ³ para isso.
+  // Passo "Confirmar plano": sem telemetria de interação com a tela de planos
+  // hoje — tratado como concluído assim que o cadastro (passo anterior) é
+  // completado, em vez de criar um campo de banco só para isso.
   const hasConfirmedPlan = hasCompletedRegistration;
 
   const setupComplete =
@@ -216,7 +216,7 @@ export default async function DashboardPage() {
     hasServices &&
     hasAnyAppointment;
 
-  // Analytics aparecem apenas quando hÃ¡ dados reais de faturamento
+  // Analytics aparecem apenas quando há dados reais de faturamento
   const hasRevenueHistory =
     analytics !== null &&
     analytics.evolucaoMensal.some((m) => m.totalInCents > 0);
@@ -234,7 +234,7 @@ export default async function DashboardPage() {
   const statusLabels = {
     pending: "Pendente",
     confirmed: "Confirmado",
-    completed: "ConcluÃ­do",
+    completed: "Concluído",
     cancelled: "Cancelado",
     no_show: "Faltou",
   } as const;
@@ -295,7 +295,7 @@ export default async function DashboardPage() {
       </header>
 
       <main className="max-w-6xl mx-auto px-6 py-8 flex flex-col gap-8">
-        {/* SaudaÃ§Ã£o */}
+        {/* Saudação */}
         <div>
           <h1
             className="font-black mb-1"
@@ -305,53 +305,53 @@ export default async function DashboardPage() {
               color: "var(--text-primary)",
             }}
           >
-            {greeting}, {session.user.name?.split(" ")[0] ?? barbershop.name} âœ¦
+            {greeting}, {session.user.name?.split(" ")[0] ?? barbershop.name} ?
           </h1>
           <p style={{ color: "var(--text-tertiary)", fontSize: "14px" }}>
             {todayAppointments.length === 0
               ? "Nenhum agendamento para hoje ainda."
-              : `Hoje vocÃª tem ${todayAppointments.length} agendamento${todayAppointments.length > 1 ? "s" : ""}.`}
+              : `Hoje você tem ${todayAppointments.length} agendamento${todayAppointments.length > 1 ? "s" : ""}.`}
           </p>
         </div>
 
-        {/* Checklist de configuraÃ§Ã£o â€” visÃ­vel apenas para owners com setup incompleto */}
-        {membership.role === MemberRole.owner && !setupComplete && (
+        {/* Checklist de configuração — visível apenas para owners com setup incompleto */}
+        {membership.role === MemberRole.admin && !setupComplete && (
           <OnboardingChecklist
             steps={[
               {
                 label: "Completar cadastro",
-                description: "Adicione seu CPF, data de nascimento e o endereÃ§o da barbearia.",
+                description: "Adicione seu CPF, data de nascimento e o endereço da barbearia.",
                 done: hasCompletedRegistration,
                 href: "/dashboard/settings",
-                cta: "Completar â†’",
+                cta: "Completar ?",
               },
               {
                 label: "Confirmar plano",
                 description: "Revise o plano da sua barbearia.",
                 done: hasConfirmedPlan,
                 href: "/dashboard/assinar",
-                cta: "Ver planos â†’",
+                cta: "Ver planos ?",
               },
               {
                 label: "Adicionar profissional",
                 description: "Cadastre os barbeiros que atendem na sua barbearia.",
                 done: hasProfessionals,
                 href: "/dashboard/profissionais",
-                cta: "Adicionar â†’",
+                cta: "Adicionar ?",
               },
               {
-                label: "Criar serviÃ§os",
-                description: "Defina os cortes e serviÃ§os com preÃ§os e duraÃ§Ã£o.",
+                label: "Criar serviços",
+                description: "Defina os cortes e serviços com preços e duração.",
                 done: hasServices,
                 href: "/dashboard/settings",
-                cta: "Criar â†’",
+                cta: "Criar ?",
               },
               {
                 label: "Fazer o primeiro agendamento",
                 description: "Agende o primeiro cliente e comece a operar.",
                 done: hasAnyAppointment,
                 href: "/dashboard/agenda",
-                cta: "Agendar â†’",
+                cta: "Agendar ?",
               },
             ]}
           />
@@ -367,8 +367,8 @@ export default async function DashboardPage() {
                 sub: "agendamentos",
                 color: "var(--color-primary)",
               },
-              // RECEITA (faturamento agregado) sÃ³ para owner.
-              ...(membership.role === MemberRole.owner
+              // RECEITA (faturamento agregado) só para owner.
+              ...(membership.role === MemberRole.admin
                 ? [
                     {
                       label: "RECEITA",
@@ -378,19 +378,19 @@ export default async function DashboardPage() {
                     },
                   ]
                 : []),
-              // Barbeiro vÃª a prÃ³pria produÃ§Ã£o (sem valor R$).
+              // Barbeiro vê a própria produção (sem valor R$).
               ...(membership.role === MemberRole.barber
                 ? [
                     {
-                      label: "MEUS SERVIÃ‡OS",
+                      label: "MEUS SERVIÇOS",
                       value: (meusCounts?.servicosCount ?? 0).toString(),
-                      sub: "este mÃªs",
+                      sub: "este mês",
                       color: "var(--status-green)",
                     },
                     {
                       label: "MEUS PRODUTOS",
                       value: (meusCounts?.produtosCount ?? 0).toString(),
-                      sub: "este mÃªs",
+                      sub: "este mês",
                       color: "var(--color-gold)",
                     },
                   ]
@@ -402,7 +402,7 @@ export default async function DashboardPage() {
                 color: "var(--color-cyan)",
               },
               {
-                label: "MÃŠS",
+                label: "MÊS",
                 value: monthAppointments.toString(),
                 sub: "agendamentos",
                 color: "var(--color-purple)",
@@ -444,7 +444,7 @@ export default async function DashboardPage() {
           ))}
         </div>
 
-        {/* ComissÃµes do barbeiro */}
+        {/* Comissões do barbeiro */}
         {comissoesDoMes &&
           comissoesDoMes.resumo.length > 0 &&
           (() => {
@@ -459,7 +459,7 @@ export default async function DashboardPage() {
                     color: "var(--text-primary)",
                   }}
                 >
-                  Minhas ComissÃµes â€” Este MÃªs
+                  Minhas Comissões — Este Mês
                 </h2>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                   {[
@@ -471,22 +471,22 @@ export default async function DashboardPage() {
                       size: "32px",
                     },
                     {
-                      label: "COM. SERVIÃ‡OS",
+                      label: "COM. SERVIÇOS",
                       value: (meu.totalComissaoServicos / 100).toLocaleString(
                         "pt-BR",
                         { style: "currency", currency: "BRL" },
                       ),
-                      sub: "este mÃªs",
+                      sub: "este mês",
                       color: "var(--status-green)",
                       size: "26px",
                     },
                     {
-                      label: "TOTAL COMISSÃƒO",
+                      label: "TOTAL COMISSÃO",
                       value: (meu.totalComissao / 100).toLocaleString("pt-BR", {
                         style: "currency",
                         currency: "BRL",
                       }),
-                      sub: "ver histÃ³rico â†’",
+                      sub: "ver histórico ?",
                       color: "var(--color-gold)",
                       size: "26px",
                       href: "/dashboard/comissoes",
@@ -596,31 +596,31 @@ export default async function DashboardPage() {
                     Adicione um profissional primeiro
                   </p>
                   <p className="text-sm mb-6" style={{ color: "var(--text-tertiary)", maxWidth: "280px" }}>
-                    Cadastre os barbeiros da sua equipe para comeÃ§ar a agendar.
+                    Cadastre os barbeiros da sua equipe para começar a agendar.
                   </p>
                   <a
                     href="/dashboard/profissionais"
                     className="px-5 py-2.5 rounded-xl font-bold text-sm transition-opacity hover:opacity-80"
                     style={{ backgroundColor: "var(--color-primary)", color: "white" }}
                   >
-                    Adicionar profissional â†’
+                    Adicionar profissional ?
                   </a>
                 </>
               ) : !hasServices ? (
                 <>
                   <Scissors size={40} style={{ color: "var(--text-tertiary)" }} className="mb-4" />
                   <p className="font-bold mb-2" style={{ color: "var(--text-primary)" }}>
-                    Crie seus serviÃ§os primeiro
+                    Crie seus serviços primeiro
                   </p>
                   <p className="text-sm mb-6" style={{ color: "var(--text-tertiary)", maxWidth: "280px" }}>
-                    Defina os serviÃ§os oferecidos com preÃ§o e duraÃ§Ã£o para liberar o agendamento.
+                    Defina os serviços oferecidos com preço e duração para liberar o agendamento.
                   </p>
                   <a
                     href="/dashboard/settings"
                     className="px-5 py-2.5 rounded-xl font-bold text-sm transition-opacity hover:opacity-80"
                     style={{ backgroundColor: "var(--color-primary)", color: "white" }}
                   >
-                    Criar serviÃ§os â†’
+                    Criar serviços ?
                   </a>
                 </>
               ) : (
@@ -638,7 +638,7 @@ export default async function DashboardPage() {
                       className="px-5 py-2.5 rounded-xl font-bold text-sm transition-opacity hover:opacity-80"
                       style={{ backgroundColor: "var(--color-primary)", color: "white" }}
                     >
-                      Agendar agora â†’
+                      Agendar agora ?
                     </a>
                     <div
                       className="px-4 py-2.5 rounded-xl"
@@ -714,7 +714,7 @@ export default async function DashboardPage() {
                         className="text-xs"
                         style={{ color: "var(--text-tertiary)" }}
                       >
-                        {appointment.service.name} Â·{" "}
+                        {appointment.service.name} ·{" "}
                         {appointment.professional.name}
                       </p>
                     </div>
@@ -752,15 +752,15 @@ export default async function DashboardPage() {
           )}
         </div>
 
-        {/* AÃ§Ãµes rÃ¡pidas */}
+        {/* Ações rápidas */}
         <div
-          className={`grid grid-cols-1 gap-4 ${membership.role === MemberRole.owner ? "sm:grid-cols-4" : "sm:grid-cols-3"}`}
+          className={`grid grid-cols-1 gap-4 ${membership.role === MemberRole.admin ? "sm:grid-cols-4" : "sm:grid-cols-3"}`}
         >
           {(
             [
               {
                 icon: <BarChart2 size={20} />,
-                label: "RelatÃ³rios",
+                label: "Relatórios",
                 desc: "Receita e desempenho",
                 href: "/dashboard/relatorios",
               },
@@ -772,16 +772,16 @@ export default async function DashboardPage() {
               },
               {
                 icon: <Settings size={20} />,
-                label: "ConfiguraÃ§Ãµes",
-                desc: "ServiÃ§os e horÃ¡rios",
+                label: "Configurações",
+                desc: "Serviços e horários",
                 href: "/dashboard/settings",
               },
-              ...(membership.role === MemberRole.owner
+              ...(membership.role === MemberRole.admin
                 ? [
                     {
-                      icon: <span style={{ fontSize: 20, lineHeight: 1 }}>âœ¦</span>,
+                      icon: <span style={{ fontSize: 20, lineHeight: 1 }}>?</span>,
                       label: "Insights",
-                      desc: "SugestÃµes de crescimento",
+                      desc: "Sugestões de crescimento",
                       href: "/dashboard/insights",
                     },
                   ]
@@ -817,7 +817,7 @@ export default async function DashboardPage() {
           ))}
         </div>
 
-        {/* Analytics do owner â€” aparece apenas quando hÃ¡ histÃ³rico de faturamento real */}
+        {/* Analytics do owner — aparece apenas quando há histórico de faturamento real */}
         {analytics && hasRevenueHistory && (
           <div className="space-y-6">
             <div
@@ -828,7 +828,7 @@ export default async function DashboardPage() {
                 className="text-lg font-semibold mb-4"
                 style={{ color: "var(--text-primary)" }}
               >
-                Performance do mÃªs
+                Performance do mês
               </h2>
             </div>
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -847,7 +847,7 @@ export default async function DashboardPage() {
                   cor: "var(--color-gold)",
                 },
                 {
-                  titulo: "Ticket mÃ©dio",
+                  titulo: "Ticket médio",
                   valor: (analytics.ticketMedio / 100).toLocaleString("pt-BR", {
                     style: "currency",
                     currency: "BRL",
@@ -855,8 +855,8 @@ export default async function DashboardPage() {
                   cor: "var(--color-primary)",
                 },
                 {
-                  titulo: "Top serviÃ§o",
-                  valor: analytics.topServicos[0]?.nome ?? "â€”",
+                  titulo: "Top serviço",
+                  valor: analytics.topServicos[0]?.nome ?? "—",
                   cor: "var(--text-secondary)",
                 },
               ].map((k) => (
@@ -895,14 +895,14 @@ export default async function DashboardPage() {
                   className="text-sm font-semibold uppercase tracking-wider"
                   style={{ color: "var(--text-secondary)" }}
                 >
-                  EvoluÃ§Ã£o â€” Ãºltimos 12 meses
+                  Evolução — últimos 12 meses
                 </h3>
                 <a
                   href="/dashboard/relatorios"
                   className="text-xs hover:underline"
                   style={{ color: "var(--color-primary)" }}
                 >
-                  Ver relatÃ³rio completo â†’
+                  Ver relatório completo ?
                 </a>
               </div>
               <MiniGrafico dados={analytics.evolucaoMensal} />
@@ -921,7 +921,7 @@ export default async function DashboardPage() {
                   className="text-sm font-semibold uppercase tracking-wider mb-4"
                   style={{ color: "var(--text-secondary)" }}
                 >
-                  ServiÃ§os mais vendidos este mÃªs
+                  Serviços mais vendidos este mês
                 </h3>
                 <div className="space-y-2">
                   {analytics.topServicos.map((s, i) => (
@@ -933,7 +933,7 @@ export default async function DashboardPage() {
                         {i + 1}. {s.nome}
                       </span>
                       <span style={{ color: "var(--text-secondary)" }}>
-                        {s.quantidade}Ã— Â·{" "}
+                        {s.quantidade}× ·{" "}
                         {(s.totalInCents / 100).toLocaleString("pt-BR", {
                           style: "currency",
                           currency: "BRL",

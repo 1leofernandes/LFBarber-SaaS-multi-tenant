@@ -25,7 +25,7 @@ export type InvitationEmailPayload = {
   to: string;
   barbershopName: string;
   inviterName: string;
-  role: "reception" | "barber";
+  role: "barber";
   token: string;
 };
 
@@ -68,8 +68,7 @@ function formatDatePT(dateStr: string): string {
   return `${DAYS_PT[d.getDay()]}, ${d.getDate()} de ${MONTHS_PT[d.getMonth()]} de ${d.getFullYear()}`;
 }
 
-const ROLE_LABELS: Record<"reception" | "barber", string> = {
-  reception: "Recepção",
+const ROLE_LABELS: Record<"barber", string> = {
   barber: "Barbeiro Colaborador",
 };
 

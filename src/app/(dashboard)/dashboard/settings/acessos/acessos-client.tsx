@@ -46,15 +46,15 @@ type InitialData = {
 // ─── Helpers ───────────────────────────────────────────────────────────────────
 
 const ROLE_LABELS: Record<string, string> = {
-  owner: "Dono",
-  reception: "Recepção",
+  admin: "Admin",
   barber: "Barbeiro",
+  client: "Cliente",
 };
 
 const ROLE_COLORS: Record<string, string> = {
-  owner: "text-yellow-400 bg-yellow-400/10 border-yellow-400/20",
-  reception: "text-blue-400 bg-blue-400/10 border-blue-400/20",
+  admin: "text-yellow-400 bg-yellow-400/10 border-yellow-400/20",
   barber: "text-green-400 bg-green-400/10 border-green-400/20",
+  client: "text-blue-400 bg-blue-400/10 border-blue-400/20",
 };
 
 function RoleBadge({ role }: { role: string }) {
@@ -113,7 +113,7 @@ export default function AcessosClient({
 
   // Form state
   const [formEmail, setFormEmail] = useState("");
-  const [formRole, setFormRole] = useState<"reception" | "barber">("reception");
+  const [formRole, setFormRole] = useState<"barber">("barber");
   const [formProfessionalId, setFormProfessionalId] = useState("");
 
   function showToast(type: "success" | "error", msg: string) {
@@ -128,7 +128,7 @@ export default function AcessosClient({
 
   function resetForm() {
     setFormEmail("");
-    setFormRole("reception");
+    setFormRole("barber");
     setFormProfessionalId("");
     setShowForm(false);
   }
@@ -278,7 +278,7 @@ export default function AcessosClient({
                   </div>
                 </div>
                 {/* Revogar (apenas não-dono) */}
-                {member.role !== "owner" && (
+                {member.role !== "admin" && (
                   <button
                     onClick={() => handleRevoke(member.id)}
                     disabled={isPending}
@@ -374,32 +374,7 @@ export default function AcessosClient({
                 />
               </div>
 
-              {/* Papel */}
-              <div>
-                <label className="block text-xs font-medium text-[#9A9AA6] mb-1.5 uppercase tracking-wide">
-                  Papel
-                </label>
-                <div className="flex gap-3">
-                  {(["reception", "barber"] as const).map((r) => (
-                    <button
-                      key={r}
-                      onClick={() => {
-                        setFormRole(r);
-                        if (r === "reception") setFormProfessionalId("");
-                      }}
-                      className={`flex-1 py-2.5 rounded-lg text-sm font-medium border transition-all ${
-                        formRole === r
-                          ? "bg-[#C8102E] border-[#C8102E] text-white"
-                          : "bg-transparent border-[#2A2A33] text-[#9A9AA6] hover:border-[#9A9AA6]"
-                      }`}
-                    >
-                      {ROLE_LABELS[r]}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Profissional (só se barbeiro) */}
+              {/* Profissional vinculado ao convite de barbeiro */}
               {formRole === "barber" && (
                 <div>
                   <label className="block text-xs font-medium text-[#9A9AA6] mb-1.5 uppercase tracking-wide">

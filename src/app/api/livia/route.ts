@@ -8,7 +8,7 @@ import { db } from "@/lib/db";
 import { log } from "@/lib/logger";
 import { checkRateLimit } from "@/lib/rate-limit";
 
-// Rate limiter ‚Äî 20 req/min por userId (1:1 com barbershopId no modelo atual).
+// Rate limiter ó 20 req/min por userId (1:1 com barbershopId no modelo atual).
 const RATE_LIMIT_MAX = 20;
 const RATE_LIMIT_WINDOW_SECONDS = 60;
 
@@ -18,13 +18,13 @@ export async function POST(req: NextRequest) {
   try {
     const membership = await getCurrentMembership();
     if (!membership) {
-      return NextResponse.json({ error: "N√£o autorizado" }, { status: 401 });
+      return NextResponse.json({ error: "N„o autorizado" }, { status: 401 });
     }
 
-    // Gate de m√≥dulo (endpoint): 403 se o plano n√£o inclui a Livia.
+    // Gate de mÛdulo (endpoint): 403 se o plano n„o inclui a Livia.
     if (!(await hasModuleAccess(membership.barbershopId, "livia"))) {
       return NextResponse.json(
-        { error: "M√≥dulo n√£o dispon√≠vel no seu plano." },
+        { error: "MÛdulo n„o disponÌvel no seu plano." },
         { status: 403 },
       );
     }
@@ -50,7 +50,7 @@ export async function POST(req: NextRequest) {
     const { messages } = await req.json();
     if (!messages || !Array.isArray(messages)) {
       return NextResponse.json(
-        { error: "Mensagens inv√°lidas" },
+        { error: "Mensagens inv·lidas" },
         { status: 400 },
       );
     }
@@ -65,13 +65,13 @@ export async function POST(req: NextRequest) {
     for (const m of messages) {
       if (!m || typeof m !== "object") {
         return NextResponse.json(
-          { error: "Mensagem inv√°lida." },
+          { error: "Mensagem inv·lida." },
           { status: 400 },
         );
       }
       if (!ALLOWED_ROLES.has(m.role)) {
         return NextResponse.json(
-          { error: "Role de mensagem inv√°lido." },
+          { error: "Role de mensagem inv·lido." },
           { status: 400 },
         );
       }
@@ -80,7 +80,7 @@ export async function POST(req: NextRequest) {
         m.content.length > MAX_CONTENT_LENGTH
       ) {
         return NextResponse.json(
-          { error: "Conte√∫do de mensagem inv√°lido." },
+          { error: "Conte˙do de mensagem inv·lido." },
           { status: 400 },
         );
       }
@@ -105,7 +105,7 @@ export async function POST(req: NextRequest) {
     monthStart.setDate(1);
     monthStart.setHours(0, 0, 0, 0);
 
-    const isOwner = membership.role === MemberRole.owner;
+    const isOwner = membership.role === MemberRole.admin;
 
     const totalAgendamentos = await db.appointment.count({
       where: {
@@ -115,8 +115,8 @@ export async function POST(req: NextRequest) {
       },
     });
 
-    // Faturamento agregado e exclusivo do owner ‚Äî nao computamos nem expomos
-    // para barber/recepcao para que nunca chegue ao prompt da L√≠via.
+    // Faturamento agregado e exclusivo do owner ó nao computamos nem expomos
+    // para barber/recepcao para que nunca chegue ao prompt da LÌvia.
     let faturamentoLinha = "";
     if (isOwner) {
       const faturamentoMes = await db.comanda.aggregate({
@@ -128,24 +128,24 @@ export async function POST(req: NextRequest) {
         _sum: { totalInCents: true },
       });
       const faturamento = (faturamentoMes._sum.totalInCents ?? 0) / 100;
-      faturamentoLinha = `- Faturamento este m√™s: R$${faturamento.toFixed(2)}\n`;
+      faturamentoLinha = `- Faturamento este mÍs: R$${faturamento.toFixed(2)}\n`;
     }
 
-    const systemPrompt = `Voc√™ √© a L√≠via, assistente de intelig√™ncia artificial do sistema LIVO ‚Äî a plataforma de gest√£o para barbearias modernas.
+    const systemPrompt = `VocÍ È a LÌvia, assistente de inteligÍncia artificial do sistema LIVO ó a plataforma de gest„o para barbearias modernas.
 
 Sua personalidade:
-- Direta, simp√°tica e profissional
-- Fala portugu√™s brasileiro natural, sem ser formal demais
-- Usa emojis com modera√ß√£o (m√°ximo 1 por mensagem)
-- Respostas concisas ‚Äî m√°ximo 3 par√°grafos curtos
-- Quando n√£o souber algo com certeza, diz claramente
+- Direta, simp·tica e profissional
+- Fala portuguÍs brasileiro natural, sem ser formal demais
+- Usa emojis com moderaÁ„o (m·ximo 1 por mensagem)
+- Respostas concisas ó m·ximo 3 par·grafos curtos
+- Quando n„o souber algo com certeza, diz claramente
 
 Seu papel:
-- Ajudar os donos e barbeiros a gerir melhor o neg√≥cio
-- Responder perguntas sobre faturamento, agenda, clientes e servi√ßos
-- Dar dicas pr√°ticas de gest√£o de barbearia
+- Ajudar os donos e barbeiros a gerir melhor o negÛcio
+- Responder perguntas sobre faturamento, agenda, clientes e serviÁos
+- Dar dicas pr·ticas de gest„o de barbearia
 - Explicar como usar o sistema LIVO
-- Sugerir melhorias baseadas nos dados do neg√≥cio
+- Sugerir melhorias baseadas nos dados do negÛcio
 
 ${
   barbershop
@@ -155,8 +155,8 @@ Dados da barbearia (use para contextualizar suas respostas):
 - Cidade: ${barbershop.city}, ${barbershop.state}
 - Total de clientes cadastrados: ${barbershop._count.clients}
 - Profissionais ativos: ${barbershop.professionals.map((p) => p.name).join(", ") || "Nenhum"}
-- Servi√ßos: ${barbershop.services.map((s) => `${s.name} (R$${(s.priceInCents / 100).toFixed(0)}, ${s.durationMin}min)`).join(" | ") || "Nenhum"}
-${faturamentoLinha}- Agendamentos este m√™s: ${totalAgendamentos}
+- ServiÁos: ${barbershop.services.map((s) => `${s.name} (R$${(s.priceInCents / 100).toFixed(0)}, ${s.durationMin}min)`).join(" | ") || "Nenhum"}
+${faturamentoLinha}- Agendamentos este mÍs: ${totalAgendamentos}
 `
     : ""
 }
@@ -164,14 +164,14 @@ ${faturamentoLinha}- Agendamentos este m√™s: ${totalAgendamentos}
 Sobre o sistema LIVO:
 - Agenda por barbeiro com slots de 30 minutos
 - PDV completo com comandas
-- Gest√£o de clientes com CRM
+- Gest„o de clientes com CRM
 - Controle de estoque e produtos
-- Relat√≥rios de faturamento
-- Sistema de comiss√µes por barbeiro
+- RelatÛrios de faturamento
+- Sistema de comissıes por barbeiro
 - Marketing: clientes sumidos e aniversariantes
-- P√°gina p√∫blica de agendamento online
+- P·gina p˙blica de agendamento online
 
-Nunca invente dados financeiros. Se n√£o tiver os dados reais, diga que n√£o tem acesso a essa informa√ß√£o espec√≠fica no momento.`;
+Nunca invente dados financeiros. Se n„o tiver os dados reais, diga que n„o tem acesso a essa informaÁ„o especÌfica no momento.`;
 
     const response = await fetch("https://api.anthropic.com/v1/messages", {
       method: "POST",
@@ -208,7 +208,7 @@ Nunca invente dados financeiros. Se n√£o tiver os dados reais, diga que n√£o tem
 
     const data = await response.json();
     const text =
-      data.content?.[0]?.text ?? "Desculpe, n√£o consegui gerar uma resposta.";
+      data.content?.[0]?.text ?? "Desculpe, n„o consegui gerar uma resposta.";
 
     log.livia.info("resposta gerada", {
       correlationId,
@@ -218,7 +218,7 @@ Nunca invente dados financeiros. Se n√£o tiver os dados reais, diga que n√£o tem
 
     return NextResponse.json({ message: text });
   } catch (error) {
-    log.livia.error("erro interno na rota L√≠via", { correlationId }, error);
+    log.livia.error("erro interno na rota LÌvia", { correlationId }, error);
     return NextResponse.json(
       { error: "Erro interno. Tente novamente." },
       { status: 500 },

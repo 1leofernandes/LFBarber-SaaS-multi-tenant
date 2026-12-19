@@ -4,6 +4,7 @@
 // ============================================================
 
 import { auth } from "@/auth";
+import { db } from "@/lib/db";
 import { redirect } from "next/navigation";
 import { getCurrentMembership } from "@/lib/permissions";
 import { requireTermsAccepted } from "@/lib/terms-gate";
@@ -22,9 +23,14 @@ export default async function OnboardingLayout({
   // termos ANTES de preencher o onboarding. Roda em Node, antes do membership.
   await requireTermsAccepted();
 
-  // Já tem membership (owner, barber ou reception) → pula o onboarding
+  const user = await db.user.findUnique({
+    where: { id: session.user.id },
+    select: { isSuperadmin: true },
+  });
+  if (user?.isSuperadmin) redirect("/superadmin");
+
   const membership = await getCurrentMembership();
-  if (membership) redirect("/dashboard");
+  if (membership) redirect("/auth/continue");
 
   return (
     <main

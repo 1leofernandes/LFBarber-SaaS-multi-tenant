@@ -9,7 +9,7 @@ export async function dismissInsight(formData: FormData) {
   const recId = formData.get("recId");
   if (typeof recId !== "string" || !recId) return;
 
-  const membership = await requireRole(["owner", "reception"]);
+  const membership = await requireRole(["admin"]);
   const { barbershopId } = membership;
   await requireModuleAccess(barbershopId, "insights");
 

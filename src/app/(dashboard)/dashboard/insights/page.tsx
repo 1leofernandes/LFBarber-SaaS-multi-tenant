@@ -13,7 +13,7 @@ import type {
 import { getRecommendations } from "../analytics/recommendation-engine";
 import { dismissInsight } from "./actions";
 
-// ─── Config maps (sem lógica de negócio — apenas apresentação) ────────────────
+// --- Config maps (sem l�gica de neg�cio � apenas apresenta��o) ----------------
 
 const TYPE_CONFIG: Record<
   RecommendationType,
@@ -25,12 +25,12 @@ const TYPE_CONFIG: Record<
     bg: "rgba(212,175,55,0.12)",
   },
   REACTIVATION: {
-    label: "Reativação",
+    label: "Reativa��o",
     color: "var(--color-primary)",
     bg: "var(--color-primary-10)",
   },
   REVENUE_OPTIMIZATION: {
-    label: "Horário Ocioso",
+    label: "Hor�rio Ocioso",
     color: "#7C3AED",
     bg: "rgba(124,58,237,0.1)",
   },
@@ -51,7 +51,7 @@ const SEVERITY_CONFIG: Record<
     bg: "rgba(239,68,68,0.12)",
   },
   medium: {
-    label: "MÉDIA",
+    label: "M�DIA",
     color: "var(--status-yellow)",
     bg: "rgba(251,191,36,0.12)",
   },
@@ -67,23 +67,23 @@ const IMPACT_CONFIG: Record<
   { label: string; color: string; bg: string }
 > = {
   alto: {
-    label: "↑ Alto",
+    label: "? Alto",
     color: "var(--status-green)",
     bg: "rgba(0,212,160,0.1)",
   },
-  médio: {
-    label: "↑ Médio",
+  m�dio: {
+    label: "? M�dio",
     color: "var(--status-yellow)",
     bg: "rgba(251,191,36,0.1)",
   },
   baixo: {
-    label: "— Baixo",
+    label: "� Baixo",
     color: "var(--text-tertiary)",
     bg: "var(--bg-card-elevated)",
   },
 };
 
-// ─── Helpers ──────────────────────────────────────────────────────────────────
+// --- Helpers ------------------------------------------------------------------
 
 function brl(cents: number): string {
   return `R$${(cents / 100).toFixed(2).replace(".", ",")}`;
@@ -98,17 +98,17 @@ function getActionLink(
       return rec.metadata.clientId
         ? {
             href: `/dashboard/clients/${rec.metadata.clientId}`,
-            label: "Ver cliente →",
+            label: "Ver cliente ?",
           }
         : null;
     case "REVENUE_OPTIMIZATION":
-      return { href: "/dashboard/agenda", label: "Ver agenda →" };
+      return { href: "/dashboard/agenda", label: "Ver agenda ?" };
     case "CAPACITY_OPTIMIZATION":
-      return { href: "/dashboard/profissionais", label: "Ver profissional →" };
+      return { href: "/dashboard/profissionais", label: "Ver profissional ?" };
   }
 }
 
-// ─── Componentes de render (Server Components inline) ─────────────────────────
+// --- Componentes de render (Server Components inline) -------------------------
 
 function Badge({
   label,
@@ -146,7 +146,7 @@ function MetadataLine({ rec }: { rec: Recommendation }) {
 
   return (
     <p className="text-xs mt-3" style={{ color: "var(--text-tertiary)" }}>
-      {parts.join(" · ")}
+      {parts.join(" � ")}
     </p>
   );
 }
@@ -175,7 +175,7 @@ function RecommendationCard({ rec }: { rec: Recommendation }) {
         {rec.reason}
       </p>
       <p className="text-sm" style={{ color: "var(--text-secondary)" }}>
-        → {rec.suggestedAction}
+        ? {rec.suggestedAction}
       </p>
       <MetadataLine rec={rec} />
       <div
@@ -259,28 +259,28 @@ function SummaryHeader({ summary }: { summary: RecommendationSummary }) {
       </h1>
       <p className="text-sm mb-4" style={{ color: "var(--text-tertiary)" }}>
         {summary.total === 0
-          ? "Nenhuma sugestão no momento."
-          : `${summary.total} ${summary.total === 1 ? "sugestão" : "sugestões"} para aumentar o faturamento`}
+          ? "Nenhuma sugest�o no momento."
+          : `${summary.total} ${summary.total === 1 ? "sugest�o" : "sugest�es"} para aumentar o faturamento`}
       </p>
       {summary.total > 0 && (
         <div className="flex flex-wrap gap-2">
           {summary.high > 0 && (
             <Badge
-              label={`● ALTA: ${summary.high}`}
+              label={`? ALTA: ${summary.high}`}
               color="rgba(239,68,68,1)"
               bg="rgba(239,68,68,0.12)"
             />
           )}
           {summary.medium > 0 && (
             <Badge
-              label={`● MÉDIA: ${summary.medium}`}
+              label={`? M�DIA: ${summary.medium}`}
               color="var(--status-yellow)"
               bg="rgba(251,191,36,0.12)"
             />
           )}
           {summary.low > 0 && (
             <Badge
-              label={`● BAIXA: ${summary.low}`}
+              label={`? BAIXA: ${summary.low}`}
               color="var(--text-tertiary)"
               bg="var(--bg-card-elevated)"
             />
@@ -307,7 +307,7 @@ function BootstrapMode() {
 
   return (
     <div className="flex flex-col gap-4">
-      {/* Bloco 1 — Explicação */}
+      {/* Bloco 1 � Explica��o */}
       <div
         className="rounded-2xl p-6"
         style={{
@@ -320,14 +320,14 @@ function BootstrapMode() {
           className="font-bold text-sm mb-2"
           style={{ color: "var(--text-primary)" }}
         >
-          Ainda não temos dados suficientes para gerar insights automáticos
+          Ainda n�o temos dados suficientes para gerar insights autom�ticos
         </p>
         <p className="text-sm" style={{ color: "var(--text-secondary)" }}>
           O LIVO aprende com agendamentos e comandas fechadas da sua barbearia.
         </p>
       </div>
 
-      {/* Bloco 2 — Checklist */}
+      {/* Bloco 2 � Checklist */}
       <div
         className="rounded-2xl p-6"
         style={{
@@ -364,7 +364,7 @@ function BootstrapMode() {
         </ul>
       </div>
 
-      {/* Bloco 3 — Ações rápidas */}
+      {/* Bloco 3 � A��es r�pidas */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         {quickActions.map((action) => (
           <a
@@ -383,19 +383,19 @@ function BootstrapMode() {
         ))}
       </div>
 
-      {/* Bloco 4 — Micro copy */}
+      {/* Bloco 4 � Micro copy */}
       <p
         className="text-xs text-center"
         style={{ color: "var(--text-tertiary)" }}
       >
-        Os insights aparecem automaticamente quando houver histórico suficiente
+        Os insights aparecem automaticamente quando houver hist�rico suficiente
         de clientes e atendimentos.
       </p>
     </div>
   );
 }
 
-// ─── Page ─────────────────────────────────────────────────────────────────────
+// --- Page ---------------------------------------------------------------------
 
 function buildSummary(recs: Recommendation[]): RecommendationSummary {
   return {
@@ -417,10 +417,10 @@ function buildSummary(recs: Recommendation[]): RecommendationSummary {
 }
 
 export default async function InsightsPage() {
-  const membership = await requireRole(["owner", "reception"]);
+  const membership = await requireRole(["admin"]);
   const { barbershopId } = membership;
 
-  // Gate de módulo (navegação): START → upsell.
+  // Gate de m�dulo (navega��o): START ? upsell.
   if (!(await hasModuleAccess(barbershopId, "insights"))) {
     redirect("/dashboard/assinar");
   }
@@ -452,7 +452,7 @@ export default async function InsightsPage() {
           className="text-sm hover:underline w-fit"
           style={{ color: "var(--color-primary)" }}
         >
-          ← Dashboard
+          ? Dashboard
         </a>
 
         <SummaryHeader summary={summary} />
@@ -466,11 +466,11 @@ export default async function InsightsPage() {
               recommendations={vipRisk}
             />
             <RecommendationSection
-              title="Reativação de Clientes"
+              title="Reativa��o de Clientes"
               recommendations={reactivation}
             />
             <RecommendationSection
-              title="Otimização da Barbearia"
+              title="Otimiza��o da Barbearia"
               recommendations={otimizacao}
             />
           </>

@@ -10,7 +10,7 @@ import { requireModuleAccess } from "@/lib/modules";
 import { requireRole } from "@/lib/permissions";
 import { captureEvent } from "@/lib/posthog";
 
-// ─── Tipos ────────────────────────────────────────────────────────────────────
+// --- Tipos --------------------------------------------------------------------
 
 export type ProfessionalWithDetails = Prisma.ProfessionalGetPayload<{
   include: {
@@ -32,12 +32,12 @@ export type ToggleProfessionalResult =
   | { success: false; error: string }
   | { success: false; requiresConfirm: true; futureAppointments: number };
 
-// ─── Listar profissionais ─────────────────────────────────────────────────────
+// --- Listar profissionais -----------------------------------------------------
 
 export async function getProfessionalsData(): Promise<
   ProfessionalWithDetails[]
 > {
-  const membership = await requireRole("owner");
+  const membership = await requireRole("admin");
   await requireModuleAccess(membership.barbershopId, "profissionais");
 
   return db.professional.findMany({
@@ -59,7 +59,7 @@ export async function getProfessionalsData(): Promise<
   });
 }
 
-// ─── Criar profissional ───────────────────────────────────────────────────────
+// --- Criar profissional -------------------------------------------------------
 
 export async function createProfessional(data: {
   name: string;
@@ -67,20 +67,20 @@ export async function createProfessional(data: {
   yearStarted?: number;
   specialties?: string[];
 }): Promise<ActionResult> {
-  const membership = await requireRole("owner");
+  const membership = await requireRole("admin");
   await requireModuleAccess(membership.barbershopId, "profissionais");
 
   const name = data.name.trim();
   if (!name) {
-    return { success: false, error: "Nome do profissional é obrigatório." };
+    return { success: false, error: "Nome do profissional � obrigat�rio." };
   }
   if (name.length > 100) {
-    return { success: false, error: "Nome deve ter no máximo 100 caracteres." };
+    return { success: false, error: "Nome deve ter no m�ximo 100 caracteres." };
   }
 
   const bio = data.bio?.trim() || null;
   if (bio && bio.length > 500) {
-    return { success: false, error: "Bio deve ter no máximo 500 caracteres." };
+    return { success: false, error: "Bio deve ter no m�ximo 500 caracteres." };
   }
 
   const currentYear = new Date().getFullYear();
@@ -88,7 +88,7 @@ export async function createProfessional(data: {
     data.yearStarted !== undefined &&
     (data.yearStarted < 1950 || data.yearStarted > currentYear)
   ) {
-    return { success: false, error: `Ano de início deve estar entre 1950 e ${currentYear}.` };
+    return { success: false, error: `Ano de in�cio deve estar entre 1950 e ${currentYear}.` };
   }
   const specialties = (data.specialties ?? [])
     .map((s) => s.trim())
@@ -122,7 +122,7 @@ export async function createProfessional(data: {
   return { success: true, message: `${name} adicionado com sucesso.` };
 }
 
-// ─── Editar profissional ──────────────────────────────────────────────────────
+// --- Editar profissional ------------------------------------------------------
 
 export async function updateProfessional(
   professionalId: string,
@@ -133,7 +133,7 @@ export async function updateProfessional(
     specialties?: string[];
   },
 ): Promise<ActionResult> {
-  const membership = await requireRole("owner");
+  const membership = await requireRole("admin");
   await requireModuleAccess(membership.barbershopId, "profissionais");
 
   const professional = await db.professional.findFirst({
@@ -144,20 +144,20 @@ export async function updateProfessional(
   });
 
   if (!professional) {
-    return { success: false, error: "Profissional não encontrado." };
+    return { success: false, error: "Profissional n�o encontrado." };
   }
 
   const name = data.name.trim();
   if (!name) {
-    return { success: false, error: "Nome do profissional é obrigatório." };
+    return { success: false, error: "Nome do profissional � obrigat�rio." };
   }
   if (name.length > 100) {
-    return { success: false, error: "Nome deve ter no máximo 100 caracteres." };
+    return { success: false, error: "Nome deve ter no m�ximo 100 caracteres." };
   }
 
   const bio = data.bio?.trim() || null;
   if (bio && bio.length > 500) {
-    return { success: false, error: "Bio deve ter no máximo 500 caracteres." };
+    return { success: false, error: "Bio deve ter no m�ximo 500 caracteres." };
   }
 
   const currentYear = new Date().getFullYear();
@@ -165,7 +165,7 @@ export async function updateProfessional(
     data.yearStarted !== undefined &&
     (data.yearStarted < 1950 || data.yearStarted > currentYear)
   ) {
-    return { success: false, error: `Ano de início deve estar entre 1950 e ${currentYear}.` };
+    return { success: false, error: `Ano de in�cio deve estar entre 1950 e ${currentYear}.` };
   }
   const specialties = (data.specialties ?? [])
     .map((s) => s.trim())
@@ -188,13 +188,13 @@ export async function updateProfessional(
   return { success: true, message: "Profissional atualizado com sucesso." };
 }
 
-// ─── Ativar / Desativar profissional ─────────────────────────────────────────
+// --- Ativar / Desativar profissional -----------------------------------------
 
 export async function toggleProfessionalActive(
   professionalId: string,
   confirmDeactivate = false,
 ): Promise<ToggleProfessionalResult> {
-  const membership = await requireRole("owner");
+  const membership = await requireRole("admin");
   await requireModuleAccess(membership.barbershopId, "profissionais");
 
   const professional = await db.professional.findFirst({
@@ -205,7 +205,7 @@ export async function toggleProfessionalActive(
   });
 
   if (!professional) {
-    return { success: false, error: "Profissional não encontrado." };
+    return { success: false, error: "Profissional n�o encontrado." };
   }
 
   if (professional.isActive && !confirmDeactivate) {
@@ -240,12 +240,12 @@ export async function toggleProfessionalActive(
   return { success: true, message: `Profissional ${label} com sucesso.` };
 }
 
-// ─── Excluir profissional ─────────────────────────────────────────────────────
+// --- Excluir profissional -----------------------------------------------------
 
 export async function deleteProfessional(
   professionalId: string,
 ): Promise<ActionResult> {
-  const membership = await requireRole("owner");
+  const membership = await requireRole("admin");
   await requireModuleAccess(membership.barbershopId, "profissionais");
 
   const professional = await db.professional.findFirst({
@@ -259,7 +259,7 @@ export async function deleteProfessional(
   });
 
   if (!professional) {
-    return { success: false, error: "Profissional não encontrado." };
+    return { success: false, error: "Profissional n�o encontrado." };
   }
 
   if (
@@ -269,7 +269,7 @@ export async function deleteProfessional(
     return {
       success: false,
       error:
-        "Profissional possui histórico de atendimentos ou comandas. Apenas desativação é permitida.",
+        "Profissional possui hist�rico de atendimentos ou comandas. Apenas desativa��o � permitida.",
     };
   }
 
@@ -278,10 +278,10 @@ export async function deleteProfessional(
   revalidatePath("/dashboard/profissionais");
   revalidatePath("/dashboard/settings/acessos");
 
-  return { success: true, message: "Profissional excluído com sucesso." };
+  return { success: true, message: "Profissional exclu�do com sucesso." };
 }
 
-// ─── Upload / remoção de avatar ───────────────────────────────────────────────
+// --- Upload / remo��o de avatar -----------------------------------------------
 
 export type AvatarUploadResult =
   | { success: true; message: string; avatarUrl: string }
@@ -294,19 +294,19 @@ export async function uploadProfessionalAvatar(
   professionalId: string,
   formData: FormData,
 ): Promise<AvatarUploadResult> {
-  const membership = await requireRole("owner");
+  const membership = await requireRole("admin");
   await requireModuleAccess(membership.barbershopId, "profissionais");
 
   const professional = await db.professional.findFirst({
     where: { id: professionalId, barbershopId: membership.barbershopId },
   });
   if (!professional) {
-    return { success: false, error: "Profissional não encontrado." };
+    return { success: false, error: "Profissional n�o encontrado." };
   }
 
   const file = formData.get("avatar");
   if (!(file instanceof File)) {
-    return { success: false, error: "Arquivo inválido." };
+    return { success: false, error: "Arquivo inv�lido." };
   }
 
   const uploaded = await uploadImageToBlob({
@@ -319,7 +319,7 @@ export async function uploadProfessionalAvatar(
     return { success: false, error: uploaded.error };
   }
 
-  // Remove a foto antiga só depois do upload novo ter sido confirmado.
+  // Remove a foto antiga s� depois do upload novo ter sido confirmado.
   if (professional.avatarUrl) {
     try { await del(professional.avatarUrl); } catch {}
   }
@@ -337,14 +337,14 @@ export async function uploadProfessionalAvatar(
 export async function removeProfessionalAvatar(
   professionalId: string,
 ): Promise<ActionResult> {
-  const membership = await requireRole("owner");
+  const membership = await requireRole("admin");
   await requireModuleAccess(membership.barbershopId, "profissionais");
 
   const professional = await db.professional.findFirst({
     where: { id: professionalId, barbershopId: membership.barbershopId },
   });
   if (!professional) {
-    return { success: false, error: "Profissional não encontrado." };
+    return { success: false, error: "Profissional n�o encontrado." };
   }
 
   if (professional.avatarUrl) {

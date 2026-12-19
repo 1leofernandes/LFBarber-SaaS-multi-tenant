@@ -4,7 +4,7 @@
 // ============================================================
 
 import type { Prisma } from "@prisma/client";
-import { MemberRole, PlanStatus } from "@prisma/client";
+import { LoginPermission, MemberRole, PlanStatus } from "@prisma/client";
 import { redirect } from "next/navigation";
 // src/lib/permissions.ts
 import { auth } from "@/auth";
@@ -14,9 +14,18 @@ export type MembershipContext = {
   membershipId: string;
   userId: string;
   role: MemberRole;
+  loginProfile: LoginPermission;
   barbershopId: string;
   professionalId: string | null;
 };
+
+async function isSuperadminUser(userId: string): Promise<boolean> {
+  const u = await db.user.findUnique({
+    where: { id: userId },
+    select: { isSuperadmin: true },
+  });
+  return !!u?.isSuperadmin;
+}
 
 export async function getCurrentUser() {
   const session = await auth();
@@ -37,6 +46,7 @@ export async function getCurrentMembership(): Promise<MembershipContext | null> 
     membershipId: membership.id,
     userId: membership.userId,
     role: membership.role,
+    loginProfile: membership.loginProfile,
     barbershopId: membership.barbershopId,
     professionalId: membership.professionalId,
   };
@@ -51,8 +61,17 @@ export async function requireMembership(): Promise<MembershipContext> {
   const session = await auth();
   if (!session?.user?.id) redirect("/login");
 
+  if (await isSuperadminUser(session.user.id)) {
+    redirect("/superadmin");
+  }
+
   const m = await getCurrentMembership();
   if (!m) redirect("/onboarding");
+
+  if (m.role === MemberRole.client) {
+    redirect("/conta");
+  }
+
   return m;
 }
 
@@ -70,6 +89,8 @@ export async function requireRole(
 // ── Verificação de billing ────────────────────────────────────────────────────
 
 export async function checkBillingAccess(barbershopId: string): Promise<void> {
+  if (!barbershopId) return;
+
   const barbershop = await db.barbershop.findUnique({
     where: { id: barbershopId },
     select: { planStatus: true, trialEndsAt: true },
@@ -114,12 +135,17 @@ export async function requireMembershipWithBilling(): Promise<MembershipContext>
 
 // ── Helpers de papel ──────────────────────────────────────────────────────────
 
+export function isAdmin(m: MembershipContext) {
+  return m.role === MemberRole.admin;
+}
+
+/** @deprecated use isAdmin */
 export function isOwner(m: MembershipContext) {
-  return m.role === "owner";
+  return isAdmin(m);
 }
 
 export function canSeeAllClients(m: MembershipContext) {
-  return m.role === "owner" || m.role === "reception";
+  return m.role === MemberRole.admin;
 }
 
 export function clientScope(m: MembershipContext): Prisma.ClientWhereInput {

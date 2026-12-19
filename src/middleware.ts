@@ -11,7 +11,7 @@ export default auth((req) => {
   const isAuthRoute = pathname === "/login";
 
   if (isAuthRoute && isLoggedIn) {
-    return NextResponse.redirect(new URL("/dashboard", req.url));
+    return NextResponse.redirect(new URL("/auth/continue", req.url));
   }
 
   return NextResponse.next({

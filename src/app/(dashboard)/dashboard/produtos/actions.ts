@@ -5,7 +5,7 @@ import { requireMembership, requireRole } from "@/lib/permissions";
 import { StockMovementReason } from "@prisma/client";
 import { revalidatePath } from "next/cache";
 
-// ─── TIPOS PÚBLICOS ────────────────────────────────────────────────────────
+// --- TIPOS P�BLICOS --------------------------------------------------------
 
 export type ProductWithCategory = {
   id: string;
@@ -37,7 +37,7 @@ export type StockMovementWithProduct = {
   product: { id: string; name: string };
 };
 
-// ─── CATEGORIAS ────────────────────────────────────────────────────────────
+// --- CATEGORIAS ------------------------------------------------------------
 
 export async function getCategories(): Promise<CategoryWithCount[]> {
   const membership = await requireMembership();
@@ -49,9 +49,9 @@ export async function getCategories(): Promise<CategoryWithCount[]> {
 }
 
 export async function createCategory(name: string) {
-  const membership = await requireRole(["owner", "reception"]);
+  const membership = await requireRole(["admin"]);
   const trimmed = name.trim();
-  if (!trimmed) throw new Error("Nome da categoria é obrigatório.");
+  if (!trimmed) throw new Error("Nome da categoria � obrigat�rio.");
 
   await db.productCategory.create({
     data: { name: trimmed, barbershopId: membership.barbershopId },
@@ -62,9 +62,9 @@ export async function createCategory(name: string) {
 }
 
 export async function updateCategory(id: string, name: string) {
-  const membership = await requireRole(["owner", "reception"]);
+  const membership = await requireRole(["admin"]);
   const trimmed = name.trim();
-  if (!trimmed) throw new Error("Nome da categoria é obrigatório.");
+  if (!trimmed) throw new Error("Nome da categoria � obrigat�rio.");
 
   await db.productCategory.updateMany({
     where: { id, barbershopId: membership.barbershopId },
@@ -76,7 +76,7 @@ export async function updateCategory(id: string, name: string) {
 }
 
 export async function deleteCategory(id: string) {
-  const membership = await requireRole("owner");
+  const membership = await requireRole("admin");
 
   // Desvincula produtos dessa categoria antes de deletar
   await db.product.updateMany({
@@ -92,7 +92,7 @@ export async function deleteCategory(id: string) {
   return { ok: true };
 }
 
-// ─── PRODUTOS ──────────────────────────────────────────────────────────────
+// --- PRODUTOS --------------------------------------------------------------
 
 export async function getProducts(): Promise<ProductWithCategory[]> {
   const membership = await requireMembership();
@@ -114,12 +114,12 @@ type CreateProductInput = {
 };
 
 export async function createProduct(input: CreateProductInput) {
-  const membership = await requireRole(["owner", "reception"]);
+  const membership = await requireRole(["admin"]);
   const name = input.name.trim();
-  if (!name) throw new Error("Nome do produto é obrigatório.");
-  if (input.priceInCents < 0) throw new Error("Preço não pode ser negativo.");
+  if (!name) throw new Error("Nome do produto � obrigat�rio.");
+  if (input.priceInCents < 0) throw new Error("Pre�o n�o pode ser negativo.");
   if (input.stockQuantity < 0)
-    throw new Error("Estoque não pode ser negativo.");
+    throw new Error("Estoque n�o pode ser negativo.");
 
   const product = await db.product.create({
     data: {
@@ -134,7 +134,7 @@ export async function createProduct(input: CreateProductInput) {
     },
   });
 
-  // Registra movimentação inicial se veio com estoque
+  // Registra movimenta��o inicial se veio com estoque
   if (input.stockQuantity > 0) {
     await db.stockMovement.create({
       data: {
@@ -163,9 +163,9 @@ type UpdateProductInput = {
 };
 
 export async function updateProduct(input: UpdateProductInput) {
-  const membership = await requireRole(["owner", "reception"]);
+  const membership = await requireRole(["admin"]);
   const name = input.name.trim();
-  if (!name) throw new Error("Nome do produto é obrigatório.");
+  if (!name) throw new Error("Nome do produto � obrigat�rio.");
 
   await db.product.updateMany({
     where: { id: input.id, barbershopId: membership.barbershopId },
@@ -185,7 +185,7 @@ export async function updateProduct(input: UpdateProductInput) {
 }
 
 export async function toggleProductActive(id: string, isActive: boolean) {
-  const membership = await requireRole(["owner", "reception"]);
+  const membership = await requireRole(["admin"]);
 
   await db.product.updateMany({
     where: { id, barbershopId: membership.barbershopId },
@@ -196,7 +196,7 @@ export async function toggleProductActive(id: string, isActive: boolean) {
   return { ok: true };
 }
 
-// ─── MOVIMENTAÇÕES DE ESTOQUE ──────────────────────────────────────────────
+// --- MOVIMENTA��ES DE ESTOQUE ----------------------------------------------
 
 type AddStockInput = {
   productId: string;
@@ -206,19 +206,19 @@ type AddStockInput = {
 };
 
 export async function addStockMovement(input: AddStockInput) {
-  const membership = await requireRole(["owner", "reception"]);
-  if (input.quantity === 0) throw new Error("Quantidade não pode ser zero.");
+  const membership = await requireRole(["admin"]);
+  if (input.quantity === 0) throw new Error("Quantidade n�o pode ser zero.");
 
-  // Garante que o produto pertence à barbearia
+  // Garante que o produto pertence � barbearia
   const product = await db.product.findFirst({
     where: { id: input.productId, barbershopId: membership.barbershopId },
     select: { id: true },
   });
-  if (!product) throw new Error("Produto não encontrado.");
+  if (!product) throw new Error("Produto n�o encontrado.");
 
   await db.$transaction(async (tx) => {
-    // Ajuste atômico do estoque (evita TOCTOU com vendas concorrentes).
-    // input.quantity é sinalizado: positivo = entrada, negativo = saída.
+    // Ajuste at�mico do estoque (evita TOCTOU com vendas concorrentes).
+    // input.quantity � sinalizado: positivo = entrada, negativo = sa�da.
     if (input.quantity > 0) {
       await tx.product.update({
         where: { id: input.productId, barbershopId: membership.barbershopId },
@@ -259,11 +259,11 @@ export async function getStockMovements(
 ): Promise<StockMovementWithProduct[]> {
   const membership = await requireMembership();
 
-  // Garante que o produto pertence à barbearia
+  // Garante que o produto pertence � barbearia
   const product = await db.product.findFirst({
     where: { id: productId, barbershopId: membership.barbershopId },
   });
-  if (!product) throw new Error("Produto não encontrado.");
+  if (!product) throw new Error("Produto n�o encontrado.");
 
   return db.stockMovement.findMany({
     where: { productId },

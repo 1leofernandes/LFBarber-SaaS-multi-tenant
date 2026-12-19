@@ -189,5 +189,5 @@ export async function acceptInvitationAction(
     }
   }
 
-  redirect("/dashboard");
+  redirect("/auth/continue");
 }

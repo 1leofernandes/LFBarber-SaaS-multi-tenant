@@ -8,11 +8,11 @@ import { InvitationStatus, MemberRole } from "@prisma/client";
 import { randomUUID } from "crypto";
 import { revalidatePath } from "next/cache";
 
-// ─── Tipos ─────────────────────────────────────────────────────────────────────
+// --- Tipos ---------------------------------------------------------------------
 
 export type CreateInvitationInput = {
   email: string;
-  role: "reception" | "barber";
+  role: "barber";
   professionalId?: string;
 };
 
@@ -20,17 +20,17 @@ export type ActionResult =
   | { success: true; message: string }
   | { success: false; error: string };
 
-// ─── Criar convite ─────────────────────────────────────────────────────────────
+// --- Criar convite -------------------------------------------------------------
 
 export async function createInvitationAction(
   input: CreateInvitationInput,
 ): Promise<ActionResult> {
-  const membership = await requireRole("owner");
+  const membership = await requireRole("admin");
   const { barbershopId } = membership;
 
   const email = input.email.trim().toLowerCase();
   if (!email || !email.includes("@")) {
-    return { success: false, error: "E-mail inválido." };
+    return { success: false, error: "E-mail inv�lido." };
   }
 
   if (input.role === "barber" && !input.professionalId) {
@@ -52,7 +52,7 @@ export async function createInvitationAction(
   if (existingMember && existingMember.memberships.length > 0) {
     return {
       success: false,
-      error: "Este e-mail já é membro ativo desta barbearia.",
+      error: "Este e-mail j� � membro ativo desta barbearia.",
     };
   }
 
@@ -69,7 +69,7 @@ export async function createInvitationAction(
     return {
       success: false,
       error:
-        "Já existe um convite pendente para este e-mail. Aguarde o aceite ou revogue o convite anterior.",
+        "J� existe um convite pendente para este e-mail. Aguarde o aceite ou revogue o convite anterior.",
     };
   }
 
@@ -77,7 +77,7 @@ export async function createInvitationAction(
   if (!canAdd.allowed) {
     return {
       success: false,
-      error: `Limite de membros do seu plano atingido (${canAdd.current}/${canAdd.limit}). Faça upgrade para adicionar mais pessoas.`,
+      error: `Limite de membros do seu plano atingido (${canAdd.current}/${canAdd.limit}). Fa�a upgrade para adicionar mais pessoas.`,
     };
   }
 
@@ -93,7 +93,7 @@ export async function createInvitationAction(
     if (professionalAlreadyLinked) {
       return {
         success: false,
-        error: "Este profissional já possui um login vinculado.",
+        error: "Este profissional j� possui um login vinculado.",
       };
     }
   }
@@ -104,7 +104,7 @@ export async function createInvitationAction(
   });
 
   if (!barbershop) {
-    return { success: false, error: "Barbearia não encontrada." };
+    return { success: false, error: "Barbearia n�o encontrada." };
   }
 
   const token = randomUUID();
@@ -135,12 +135,12 @@ export async function createInvitationAction(
   return { success: true, message: `Convite enviado para ${email}.` };
 }
 
-// ─── Revogar acesso (membro já aceito) ─────────────────────────────────────────
+// --- Revogar acesso (membro j� aceito) -----------------------------------------
 
 export async function revokeMembershipAction(
   membershipId: string,
 ): Promise<ActionResult> {
-  const currentMembership = await requireRole("owner");
+  const currentMembership = await requireRole("admin");
 
   const target = await db.membership.findFirst({
     where: {
@@ -150,13 +150,13 @@ export async function revokeMembershipAction(
   });
 
   if (!target) {
-    return { success: false, error: "Membro não encontrado." };
+    return { success: false, error: "Membro n�o encontrado." };
   }
 
-  if (target.role === MemberRole.owner) {
+  if (target.role === MemberRole.admin) {
     return {
       success: false,
-      error: "Não é possível revogar o acesso do dono.",
+      error: "N�o � poss�vel revogar o acesso do dono.",
     };
   }
 
@@ -169,12 +169,12 @@ export async function revokeMembershipAction(
   return { success: true, message: "Acesso revogado com sucesso." };
 }
 
-// ─── Revogar convite pendente ──────────────────────────────────────────────────
+// --- Revogar convite pendente --------------------------------------------------
 
 export async function revokeInvitationAction(
   invitationId: string,
 ): Promise<ActionResult> {
-  const membership = await requireRole("owner");
+  const membership = await requireRole("admin");
 
   const invitation = await db.invitation.findFirst({
     where: {
@@ -184,13 +184,13 @@ export async function revokeInvitationAction(
   });
 
   if (!invitation) {
-    return { success: false, error: "Convite não encontrado." };
+    return { success: false, error: "Convite n�o encontrado." };
   }
 
   if (invitation.status !== InvitationStatus.pending) {
     return {
       success: false,
-      error: "Este convite não está mais pendente.",
+      error: "Este convite n�o est� mais pendente.",
     };
   }
 
@@ -203,12 +203,12 @@ export async function revokeInvitationAction(
   return { success: true, message: "Convite revogado." };
 }
 
-// ─── Reenviar convite ─────────────────────────────────────────────────────────
+// --- Reenviar convite ---------------------------------------------------------
 
 export async function resendInvitationAction(
   invitationId: string,
 ): Promise<ActionResult> {
-  const currentMembership = await requireRole("owner");
+  const currentMembership = await requireRole("admin");
 
   const invitation = await db.invitation.findFirst({
     where: {
@@ -218,7 +218,7 @@ export async function resendInvitationAction(
   });
 
   if (!invitation) {
-    return { success: false, error: "Convite não encontrado." };
+    return { success: false, error: "Convite n�o encontrado." };
   }
 
   const barbershop = await db.barbershop.findUnique({
@@ -227,7 +227,7 @@ export async function resendInvitationAction(
   });
 
   if (!barbershop) {
-    return { success: false, error: "Barbearia não encontrada." };
+    return { success: false, error: "Barbearia n�o encontrada." };
   }
 
   const newToken = randomUUID();
@@ -246,7 +246,7 @@ export async function resendInvitationAction(
     to: invitation.email,
     barbershopName: barbershop.name,
     inviterName: barbershop.owner.name ?? "O dono da barbearia",
-    role: invitation.role as "reception" | "barber",
+    role: invitation.role as "barber",
     token: newToken,
   });
 
@@ -254,10 +254,10 @@ export async function resendInvitationAction(
   return { success: true, message: "Convite reenviado com sucesso." };
 }
 
-// ─── Dados para a tela (leitura) ───────────────────────────────────────────────
+// --- Dados para a tela (leitura) -----------------------------------------------
 
 export async function getAcessosData() {
-  const membership = await requireRole("owner");
+  const membership = await requireRole("admin");
   const { barbershopId } = membership;
 
   const [members, pendingInvitations, allProfessionals] = await Promise.all([
@@ -286,21 +286,21 @@ export async function getAcessosData() {
     }),
   ]);
 
-  // IDs de profissionais que já têm membership ativo (com professionalId preenchido)
+  // IDs de profissionais que j� t�m membership ativo (com professionalId preenchido)
   const linkedProfessionalIds = new Set(
     members
       .map((m) => m.professionalId)
       .filter((id): id is string => id !== null),
   );
 
-  // Também exclui profissionais com convite pendente
+  // Tamb�m exclui profissionais com convite pendente
   const invitedProfessionalIds = new Set(
     pendingInvitations
       .map((i) => i.professionalId)
       .filter((id): id is string => id !== null),
   );
 
-  // Profissionais disponíveis = sem membership ativo E sem convite pendente
+  // Profissionais dispon�veis = sem membership ativo E sem convite pendente
   const professionals = allProfessionals.filter(
     (p) =>
       !linkedProfessionalIds.has(p.id) && !invitedProfessionalIds.has(p.id),

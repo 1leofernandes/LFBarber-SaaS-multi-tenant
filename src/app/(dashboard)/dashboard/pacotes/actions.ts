@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
 import { requireRole } from "@/lib/permissions";
 
-// ─── Tipos ───────────────────────────────────────────────────────────────────
+// --- Tipos -------------------------------------------------------------------
 
 export type PackageItemInput = {
   serviceId: string;
@@ -20,7 +20,7 @@ export type PackageFormData = {
   items: PackageItemInput[];
 };
 
-// ─── Helpers ─────────────────────────────────────────────────────────────────
+// --- Helpers -----------------------------------------------------------------
 
 // Quantidade do item do pacote: inteiro >= 1. Retorna null se invalido.
 function normalizePackageQuantity(raw: number | undefined): number | null {
@@ -66,10 +66,10 @@ function validatePackageData(data: PackageFormData): string | null {
   return null;
 }
 
-// ─── getPackagesData ─────────────────────────────────────────────────────────
+// --- getPackagesData ---------------------------------------------------------
 
 export async function getPackagesData() {
-  const { barbershopId } = await requireRole(["owner"]);
+  const { barbershopId } = await requireRole(["admin"]);
 
   const [barbershop, packages, services] = await Promise.all([
     db.barbershop.findUnique({
@@ -99,10 +99,10 @@ export async function getPackagesData() {
   return { slug: barbershop?.slug ?? "", packages, services };
 }
 
-// ─── createPackage ───────────────────────────────────────────────────────────
+// --- createPackage -----------------------------------------------------------
 
 export async function createPackage(data: PackageFormData) {
-  const { barbershopId } = await requireRole(["owner"]);
+  const { barbershopId } = await requireRole(["admin"]);
 
   const validationError = validatePackageData(data);
   if (validationError) return { error: validationError };
@@ -143,10 +143,10 @@ export async function createPackage(data: PackageFormData) {
   return { success: true };
 }
 
-// ─── updatePackage — substitui os items por completo (delete + recreate) ──────
+// --- updatePackage � substitui os items por completo (delete + recreate) ------
 
 export async function updatePackage(packageId: string, data: PackageFormData) {
-  const { barbershopId } = await requireRole(["owner"]);
+  const { barbershopId } = await requireRole(["admin"]);
 
   const validationError = validatePackageData(data);
   if (validationError) return { error: validationError };
@@ -194,10 +194,10 @@ export async function updatePackage(packageId: string, data: PackageFormData) {
   return { success: true };
 }
 
-// ─── togglePackageActive ──────────────────────────────────────────────────────
+// --- togglePackageActive ------------------------------------------------------
 
 export async function togglePackageActive(packageId: string) {
-  const { barbershopId } = await requireRole(["owner"]);
+  const { barbershopId } = await requireRole(["admin"]);
 
   const pkg = await db.package.findFirst({
     where: { id: packageId, barbershopId },
@@ -214,7 +214,7 @@ export async function togglePackageActive(packageId: string) {
   return { success: true };
 }
 
-// ─── sellPackageToClient — venda MANUAL (Etapa 3) ─────────────────────────────
+// --- sellPackageToClient � venda MANUAL (Etapa 3) -----------------------------
 // Cria ClientPackage (pending) + ClientPackageItem[] com snapshots. Serve tanto
 // a venda presencial quanto a registrar uma venda negociada por fora (WhatsApp).
 // Pagamento e sempre um passo separado (markPackagePaid), nunca nasce pago aqui.
@@ -226,11 +226,7 @@ export type SellPackageInput = {
 };
 
 export async function sellPackageToClient(input: SellPackageInput) {
-  const { barbershopId, professionalId } = await requireRole([
-    "owner",
-    "reception",
-    "barber",
-  ]);
+  const { barbershopId, professionalId } = await requireRole(["admin", "barber"]);
 
   if (!input.packageId) return { error: "Pacote invalido." };
   if (!input.clientId) return { error: "Selecione um cliente." };
@@ -269,7 +265,7 @@ export async function sellPackageToClient(input: SellPackageInput) {
         ? new Date(Date.now() + pkg.validityDays * 24 * 60 * 60 * 1000)
         : null;
 
-    // c) ClientPackage — priceInCents e SNAPSHOT do catalogo no momento da venda
+    // c) ClientPackage � priceInCents e SNAPSHOT do catalogo no momento da venda
     const clientPackage = await tx.clientPackage.create({
       data: {
         barbershopId,
@@ -283,7 +279,7 @@ export async function sellPackageToClient(input: SellPackageInput) {
       },
     });
 
-    // d) ClientPackageItem por PackageItem — quantityTotal e serviceName sao snapshots
+    // d) ClientPackageItem por PackageItem � quantityTotal e serviceName sao snapshots
     await tx.clientPackageItem.createMany({
       data: pkg.items.map((item) => ({
         clientPackageId: clientPackage.id,
@@ -303,12 +299,12 @@ export async function sellPackageToClient(input: SellPackageInput) {
   return { success: true, clientPackageId: result.clientPackageId };
 }
 
-// ─── markPackagePaid — marca pagamento manual (idempotente) ───────────────────
+// --- markPackagePaid � marca pagamento manual (idempotente) -------------------
 // updateMany com filtro paymentStatus:"pending" torna a marcacao atomica:
 // uma segunda tentativa (ou clique duplo) nao re-marca um pacote ja pago.
 
 export async function markPackagePaid(clientPackageId: string) {
-  const { barbershopId } = await requireRole(["owner", "reception", "barber"]);
+  const { barbershopId } = await requireRole(["admin", "barber"]);
 
   const updated = await db.clientPackage.updateMany({
     where: { id: clientPackageId, barbershopId, paymentStatus: "pending" },
@@ -328,12 +324,12 @@ export async function markPackagePaid(clientPackageId: string) {
   return { success: true };
 }
 
-// ─── getClientPackagesForClient — leitura (saldo restante calculado) ──────────
+// --- getClientPackagesForClient � leitura (saldo restante calculado) ----------
 // Uso futuro (Etapa 4 / detalhe do cliente). Saldo restante e derivado
 // (quantityTotal - quantityUsed), nunca armazenado.
 
 export async function getClientPackagesForClient(clientId: string) {
-  const { barbershopId } = await requireRole(["owner", "reception", "barber"]);
+  const { barbershopId } = await requireRole(["admin", "barber"]);
 
   const clientPackages = await db.clientPackage.findMany({
     where: { barbershopId, clientId },

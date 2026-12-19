@@ -36,11 +36,11 @@ export type CreatePlanInput = {
 export type UpdatePlanInput = CreatePlanInput & { planId: string };
 
 // ---------------------------------------------------------------------------
-// getClubData â€” leitura (sem requireClubEnabled: owner vÃª mesmo com flag off)
+// getClubData — leitura (sem requireClubEnabled: owner vê mesmo com flag off)
 // ---------------------------------------------------------------------------
 
 export async function getClubData() {
-  const { barbershopId } = await requireRole(["owner"]);
+  const { barbershopId } = await requireRole(["admin"]);
 
   const [plans, services, products, clubEnabled] = await Promise.all([
     db.subscriptionPlan.findMany({
@@ -70,10 +70,10 @@ export async function getClubData() {
 // ---------------------------------------------------------------------------
 
 export async function createPlan(input: CreatePlanInput) {
-  const { barbershopId } = await requireRole(["owner"]);
+  const { barbershopId } = await requireRole(["admin"]);
   await requireClubEnabled(barbershopId);
 
-  // ValidaÃ§Ãµes
+  // Validações
   if (!input.name.trim()) return { error: "Nome do plano e obrigatorio." };
   if (input.priceInCents <= 0) return { error: "Preco deve ser maior que zero." };
   if (!input.items.length) return { error: "O plano deve ter ao menos um servico incluido." };
@@ -140,11 +140,11 @@ export async function createPlan(input: CreatePlanInput) {
 }
 
 // ---------------------------------------------------------------------------
-// updatePlan â€” substitui items e productDiscounts por completo (delete+insert)
+// updatePlan — substitui items e productDiscounts por completo (delete+insert)
 // ---------------------------------------------------------------------------
 
 export async function updatePlan(input: UpdatePlanInput) {
-  const { barbershopId } = await requireRole(["owner"]);
+  const { barbershopId } = await requireRole(["admin"]);
   await requireClubEnabled(barbershopId);
 
   if (!input.name.trim()) return { error: "Nome do plano e obrigatorio." };
@@ -187,7 +187,7 @@ export async function updatePlan(input: UpdatePlanInput) {
       },
     });
 
-    // SubstituiÃ§Ã£o completa de items
+    // Substituição completa de items
     await tx.subscriptionPlanItem.deleteMany({ where: { planId: input.planId } });
     if (input.items.length) {
       await tx.subscriptionPlanItem.createMany({
@@ -203,7 +203,7 @@ export async function updatePlan(input: UpdatePlanInput) {
       });
     }
 
-    // SubstituiÃ§Ã£o completa de descontos
+    // Substituição completa de descontos
     await tx.subscriptionPlanProductDiscount.deleteMany({ where: { planId: input.planId } });
     if (input.productDiscounts.length) {
       await tx.subscriptionPlanProductDiscount.createMany({
@@ -226,7 +226,7 @@ export async function updatePlan(input: UpdatePlanInput) {
 // ---------------------------------------------------------------------------
 
 export async function togglePlanActive(planId: string) {
-  const { barbershopId } = await requireRole(["owner"]);
+  const { barbershopId } = await requireRole(["admin"]);
   await requireClubEnabled(barbershopId);
 
   const plan = await db.subscriptionPlan.findFirst({
@@ -253,7 +253,7 @@ export type ConnectClubAccountInput = {
 };
 
 export async function connectClubAccount(input: ConnectClubAccountInput) {
-  const { barbershopId } = await requireRole(["owner"]);
+  const { barbershopId } = await requireRole(["admin"]);
 
   const cnpjDigits = input.cnpj.replace(/\D/g, "");
   if (!validarCNPJ(cnpjDigits)) {
@@ -276,7 +276,7 @@ export async function connectClubAccount(input: ConnectClubAccountInput) {
   }
 
   const ownerMembership = await db.membership.findFirst({
-    where: { barbershopId, role: "owner" },
+    where: { barbershopId, role: "admin" },
     include: { user: { select: { email: true } } },
   });
   const ownerEmail = ownerMembership?.user?.email ?? "";
@@ -316,11 +316,11 @@ export async function connectClubAccount(input: ConnectClubAccountInput) {
 }
 
 // ---------------------------------------------------------------------------
-// getAssinantes â€” leitura para o dashboard de assinantes
+// getAssinantes — leitura para o dashboard de assinantes
 // ---------------------------------------------------------------------------
 
 export async function getAssinantes() {
-  const { barbershopId } = await requireRole(["owner", "reception"]);
+  const { barbershopId } = await requireRole(["admin"]);
   await requireClubEnabled(barbershopId);
 
   const now = new Date();
