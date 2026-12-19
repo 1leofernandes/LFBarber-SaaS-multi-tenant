@@ -14,6 +14,7 @@ model User {
   emailVerified    DateTime?
   image            String?
   password         String?
+  isSuperadmin     Boolean           @default(false)
   createdAt        DateTime          @default(now())
   updatedAt        DateTime          @updatedAt
   birthDate        DateTime?
@@ -25,6 +26,9 @@ model User {
   sessions         Session[]
   termsAcceptances TermsAcceptance[]
   hintDismissals   HintDismissal[]
+  clientProfiles   Client[]
+  paymentMethods   ClientPaymentMethod[]
+  subscriptionCharges SubscriptionChargeEvent[]
 
   @@map("users")
 }
@@ -81,11 +85,12 @@ model Barbershop {
   ownerId                   String            @unique
   createdAt                 DateTime          @default(now())
   updatedAt                 DateTime          @updatedAt
-  asaasCustomerId           String?
-  asaasSubscriptionId       String?           @unique
+  platformBillingProvider     PaymentProvider?
+  platformBillingCustomerId   String?
+  platformBillingSubscriptionId String?       @unique
   planStatus                PlanStatus        @default(trial)
   trialEndsAt               DateTime?
-  lastBillingEventAt        DateTime?
+  platformLastBillingEventAt  DateTime?
   cep                       String?
   neighborhood              String?
   street                    String?
@@ -94,8 +99,6 @@ model Barbershop {
   clubEnabled               Boolean           @default(false)
   seatLimitOverride         Int?
   moduleAddOns              String[]          @default([])
-  clubAsaasWalletId         String?
-  clubAsaasAccountStatus    String?
   customMonthlyPriceInCents Int?
   isEmbaixador              Boolean           @default(false)
   referralCode              String?           @unique
@@ -121,6 +124,7 @@ model Barbershop {
   productSuggestions        ProductSuggestion[]
   referredBy                Barbershop?       @relation("Referrals", fields: [referredByBarbershopId], references: [id])
   referrals                 Barbershop[]      @relation("Referrals")
+  clubPaymentConfig         BarbershopPaymentConfig?
 
   @@map("barbershops")
 }
@@ -150,6 +154,7 @@ model Professional {
   timeBlocks           TimeBlock[]
   soldPackages         ClientPackage[]
   reviews              Review[]
+  subscriptionPlans    SubscriptionPlanProfessional[]
   barbershop           Barbershop                      @relation(fields: [barbershopId], references: [id], onDelete: Cascade)
 
   @@index([barbershopId])
@@ -214,6 +219,7 @@ model Service {
 
 model Client {
   id             String               @id @default(cuid())
+  userId         String?
   name           String
   phone          String
   email          String?
@@ -232,13 +238,16 @@ model Client {
   street         String?
   anonymizedAt   DateTime?
   appointments   Appointment[]
+  user           User?                @relation(fields: [userId], references: [id], onDelete: SetNull)
   barbershop     Barbershop           @relation(fields: [barbershopId], references: [id], onDelete: Cascade)
   comandas       Comanda[]
   subscriptions  ClientSubscription[]
   clientPackages ClientPackage[]
 
   @@unique([phone, barbershopId])
+  @@unique([barbershopId, userId])
   @@index([barbershopId])
+  @@index([userId])
   @@map("clients")
 }
 
@@ -255,10 +264,15 @@ model Appointment {
   professionalId String
   serviceId      String
   clientId       String?
+  clientSubscriptionId String?
+  subtotalInCents      Int              @default(0)
+  discountInCents      Int              @default(0)
+  finalAmountInCents   Int              @default(0)
   createdAt      DateTime             @default(now())
   updatedAt      DateTime             @updatedAt
   barbershop     Barbershop           @relation(fields: [barbershopId], references: [id], onDelete: Cascade)
   client         Client?              @relation(fields: [clientId], references: [id])
+  clientSubscription ClientSubscription? @relation(fields: [clientSubscriptionId], references: [id], onDelete: SetNull)
   professional   Professional         @relation(fields: [professionalId], references: [id])
   service        Service              @relation(fields: [serviceId], references: [id])
   comanda        Comanda?
@@ -298,17 +312,25 @@ model AppointmentService {
 }
 
 model TimeBlock {
-  id             String       @id @default(cuid())
-  professionalId String
+  id             String         @id @default(cuid())
+  professionalId String?
   barbershopId   String
+  blockType      TimeBlockType  @default(horario)
   date           DateTime
-  endTime        DateTime
+  endDate        DateTime?
+  endTime        DateTime?
+  startTime      String?
+  endTimeClock   String?
+  recurrenceDays Int[]          @default([])
+  isActive       Boolean        @default(true)
   reason         String?
-  createdAt      DateTime     @default(now())
-  professional   Professional @relation(fields: [professionalId], references: [id], onDelete: Cascade)
-  barbershop     Barbershop   @relation(fields: [barbershopId], references: [id], onDelete: Cascade)
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+  professional   Professional?  @relation(fields: [professionalId], references: [id], onDelete: Cascade)
+  barbershop     Barbershop     @relation(fields: [barbershopId], references: [id], onDelete: Cascade)
 
   @@index([professionalId, date])
+  @@index([barbershopId, blockType, isActive])
   @@map("time_blocks")
 }
 
@@ -327,8 +349,9 @@ model BusinessHour {
 }
 
 model Membership {
-  id             String        @id @default(cuid())
+  id             String            @id @default(cuid())
   role           MemberRole
+  loginProfile   LoginPermission   @default(cliente)
   userId         String
   barbershopId   String
   professionalId String?       @unique(map: "Membership_professionalId_key")
@@ -350,6 +373,7 @@ model Invitation {
   id                   String           @id @default(cuid())
   email                String
   role                 MemberRole
+  loginProfile         LoginPermission  @default(cliente)
   token                String           @unique(map: "Invitation_token_key")
   status               InvitationStatus @default(pending)
   expiresAt            DateTime
@@ -593,9 +617,39 @@ enum AppointmentStatus {
 }
 
 enum MemberRole {
-  owner
-  reception
+  admin
   barber
+  client
+}
+
+/// Segunda coluna de login (LFBarber `roles`): perfil padrão de redirecionamento.
+enum LoginPermission {
+  cliente
+  barbeiro
+}
+
+enum PaymentProvider {
+  mercado_pago
+  manual
+}
+
+enum TimeBlockType {
+  horario
+  dia
+  periodo
+  recorrente
+}
+
+enum SubscriptionChargeStatus {
+  pending
+  paid
+  failed
+  refunded
+}
+
+enum ClientPaymentMethodStatus {
+  active
+  inactive
 }
 
 enum InvitationStatus {
@@ -746,6 +800,8 @@ model SubscriptionPlan {
   updatedAt            DateTime                          @updatedAt
   items                SubscriptionPlanItem[]
   productDiscounts     SubscriptionPlanProductDiscount[]
+  allowedDays          SubscriptionPlanAllowedDay[]
+  allowedProfessionals SubscriptionPlanProfessional[]
   subscriptions        ClientSubscription[]
 
   @@index([barbershopId])
@@ -786,23 +842,30 @@ enum ClientSubscriptionStatus {
 }
 
 model ClientSubscription {
-  id                   String                   @id @default(cuid())
-  barbershopId         String
-  clientId             String
-  planId               String
-  status               ClientSubscriptionStatus @default(pending)
-  asaasSubscriptionId  String?                  @unique
-  soldByProfessionalId String?
-  startedAt            DateTime?
-  currentPeriodEnd     DateTime?
-  cancelledAt          DateTime?
-  lastBillingEventAt   DateTime?
-  createdAt            DateTime                 @default(now())
-  updatedAt            DateTime                 @updatedAt
-  plan                 SubscriptionPlan         @relation(fields: [planId], references: [id])
-  client               Client                   @relation(fields: [clientId], references: [id])
-  usages               SubscriptionUsage[]
-  comandaItems         ComandaItem[]
+  id                     String                   @id @default(cuid())
+  barbershopId           String
+  clientId               String
+  planId                 String
+  status                 ClientSubscriptionStatus @default(pending)
+  paymentProvider        PaymentProvider          @default(mercado_pago)
+  externalSubscriptionId String?                  @unique
+  externalPayerId        String?
+  nextChargeDate         DateTime?
+  defaultPaymentMethodId String?
+  soldByProfessionalId   String?
+  startedAt              DateTime?
+  currentPeriodEnd       DateTime?
+  cancelledAt            DateTime?
+  lastBillingEventAt     DateTime?
+  createdAt              DateTime                 @default(now())
+  updatedAt              DateTime                 @updatedAt
+  plan                   SubscriptionPlan         @relation(fields: [planId], references: [id])
+  client                 Client                   @relation(fields: [clientId], references: [id])
+  defaultPaymentMethod   ClientPaymentMethod?     @relation(fields: [defaultPaymentMethodId], references: [id], onDelete: SetNull)
+  usages                 SubscriptionUsage[]
+  comandaItems           ComandaItem[]
+  appointments           Appointment[]
+  chargeEvents           SubscriptionChargeEvent[]
 
   @@index([barbershopId])
   @@index([clientId])
@@ -928,6 +991,82 @@ model HintDismissal {
   @@unique([userId, hintKey])
   @@index([userId])
   @@map("hint_dismissals")
+}
+
+model BarbershopPaymentConfig {
+  id            String          @id @default(cuid())
+  barbershopId  String          @unique
+  provider      PaymentProvider @default(mercado_pago)
+  accessToken   String
+  publicKey     String
+  receiverEmail String
+  status        String          @default("ativo")
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+  barbershop    Barbershop      @relation(fields: [barbershopId], references: [id], onDelete: Cascade)
+
+  @@map("barbershop_payment_configs")
+}
+
+model SubscriptionPlanAllowedDay {
+  id         String           @id @default(cuid())
+  planId     String
+  dayOfWeek  Int
+  plan       SubscriptionPlan @relation(fields: [planId], references: [id], onDelete: Cascade)
+
+  @@unique([planId, dayOfWeek])
+  @@index([planId])
+  @@map("subscription_plan_allowed_days")
+}
+
+model SubscriptionPlanProfessional {
+  id             String           @id @default(cuid())
+  planId         String
+  professionalId String
+  plan           SubscriptionPlan @relation(fields: [planId], references: [id], onDelete: Cascade)
+  professional   Professional     @relation(fields: [professionalId], references: [id], onDelete: Cascade)
+
+  @@unique([planId, professionalId])
+  @@index([planId])
+  @@map("subscription_plan_professionals")
+}
+
+model ClientPaymentMethod {
+  id              String                    @id @default(cuid())
+  userId          String
+  provider        PaymentProvider           @default(mercado_pago)
+  externalCardId  String
+  last4           String?
+  brand           String?
+  holderName      String?
+  status          ClientPaymentMethodStatus @default(active)
+  createdAt       DateTime                  @default(now())
+  updatedAt       DateTime                  @updatedAt
+  user            User                      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subscriptions   ClientSubscription[]
+
+  @@index([userId])
+  @@map("client_payment_methods")
+}
+
+model SubscriptionChargeEvent {
+  id                 String                   @id @default(cuid())
+  clientSubscriptionId String
+  userId             String
+  amountInCents      Int
+  status             SubscriptionChargeStatus @default(pending)
+  externalPaymentId  String?
+  chargedOn          DateTime
+  processedAt        DateTime?
+  failureReason      String?
+  attemptCount       Int                      @default(0)
+  createdAt          DateTime                 @default(now())
+  clientSubscription ClientSubscription     @relation(fields: [clientSubscriptionId], references: [id], onDelete: Cascade)
+  user               User                     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([clientSubscriptionId])
+  @@index([userId])
+  @@map("subscription_charge_events")
 }
 
 model ProductSuggestion {

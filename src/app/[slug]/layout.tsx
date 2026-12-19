@@ -4,7 +4,7 @@
 // não afeta dashboard (Satoshi) nem institucional (Poppins) — mesmo princípio já
 // documentado em src/lib/fonts.ts.
 import "@/styles/public-booking-tokens.css";
-import { interTight } from "@/lib/fonts";
+import { interTight } from "@/lib/fonts/inter-tight";
 
 export default function SlugLayout({
   children,
