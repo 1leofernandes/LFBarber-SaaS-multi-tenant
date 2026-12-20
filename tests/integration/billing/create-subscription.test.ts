@@ -20,7 +20,7 @@ import {
   getSubscriptionPayments,
   getChargePixQrCode,
 } from "@/lib/asaas";
-import { PlanStatus, MemberRole } from "@prisma/client";
+import { LoginPermission, MemberRole, PlanStatus } from "@prisma/client";
 import { createSubscription } from "@/app/(dashboard)/dashboard/assinar/actions";
 
 // ── Mocks ──────────────────────────────────────────────────────────────────────
@@ -63,7 +63,8 @@ function makeOwnerMembership() {
   return {
     membershipId: "mem-1",
     userId: USER_A,
-    role: MemberRole.owner,
+    role: MemberRole.admin,
+    loginProfile: LoginPermission.barbeiro,
     barbershopId: SHOP_A,
     professionalId: null,
     commissionOnServices: false,
@@ -145,18 +146,6 @@ describe("createSubscription() — access guards", () => {
     const result = await createSubscription(null, makeFormData());
 
     expect(result.error).toContain("autenticado");
-    expect(vi.mocked(createAsaasSubscription)).not.toHaveBeenCalled();
-  });
-
-  it("returns error when user is not an owner (receptionist)", async () => {
-    vi.mocked(getCurrentMembership).mockResolvedValue({
-      ...makeOwnerMembership(),
-      role: MemberRole.reception,
-    });
-
-    const result = await createSubscription(null, makeFormData());
-
-    expect(result.error).toContain("permissão");
     expect(vi.mocked(createAsaasSubscription)).not.toHaveBeenCalled();
   });
 

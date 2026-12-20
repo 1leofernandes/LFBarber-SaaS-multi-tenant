@@ -1,10 +1,11 @@
 import { fakerPT_BR as faker } from "@faker-js/faker";
-import { MemberRole, type Membership } from "@prisma/client";
+import { LoginPermission, MemberRole, type Membership } from "@prisma/client";
 
 export function makeMembership(overrides: Partial<Membership> = {}): Membership {
   return {
     id: faker.string.uuid(),
-    role: MemberRole.owner,
+    role: MemberRole.admin,
+    loginProfile: LoginPermission.barbeiro,
     userId: faker.string.uuid(),
     barbershopId: faker.string.uuid(),
     professionalId: null,

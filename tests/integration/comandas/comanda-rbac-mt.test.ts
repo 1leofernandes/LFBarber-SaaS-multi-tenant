@@ -2,7 +2,7 @@
  * TEST-06 — Comandas: RBAC, Multi-Tenant & Observabilidade
  *
  * Tests cross-cutting concerns across all comanda actions:
- *   - RBAC: requireMembership vs requireRole(["owner"])
+ *   - RBAC: requireMembership vs requireRole(["admin"])
  *   - getComandas: barber sees only own professional's comandas
  *   - getComandas: filter modes (abertas / fechadas / hoje / todas)
  *   - getComandas: barbershopId isolation (owner sees all in their shop)
@@ -76,7 +76,7 @@ const PROF_A = "prof-a";
 function ownerCtx() {
   return makeMembershipContext({
     barbershopId: SHOP_A,
-    role: MemberRole.owner,
+    role: MemberRole.admin,
     professionalId: null,
   });
 }
@@ -89,13 +89,6 @@ function barberCtx(professionalId: string = PROF_A) {
   });
 }
 
-function receptionCtx() {
-  return makeMembershipContext({
-    barbershopId: SHOP_A,
-    role: MemberRole.reception,
-    professionalId: null,
-  });
-}
 
 // ── Setup ──────────────────────────────────────────────────────────────────────
 
@@ -148,16 +141,6 @@ describe("getComandas() — RBAC", () => {
     );
   });
 
-  it("receptionist does NOT filter by professionalId (sees all comandas)", async () => {
-    vi.mocked(requireMembership).mockResolvedValue(receptionCtx());
-
-    await getComandas("abertas");
-
-    const call = vi.mocked(db.comanda.findMany).mock.calls[0][0];
-    expect((call as { where: Record<string, unknown> }).where).not.toHaveProperty(
-      "professionalId",
-    );
-  });
 });
 
 // ── getComandas — Multi-Tenant ────────────────────────────────────────────────
@@ -243,17 +226,10 @@ describe("cancelarComanda() — RBAC", () => {
       /* redirect */
     }
 
-    expect(vi.mocked(requireRole)).toHaveBeenCalledWith(["owner"]);
+    expect(vi.mocked(requireRole)).toHaveBeenCalledWith(["admin"]);
     expect(vi.mocked(requireMembership)).not.toHaveBeenCalled();
   });
 
-  it("receptionist rejected by requireRole before any DB access", async () => {
-    vi.mocked(requireRole).mockRejectedValue(new Error("Acesso negado."));
-
-    await expect(cancelarComanda("comanda-a")).rejects.toThrow("Acesso negado.");
-
-    expect(vi.mocked(db.comanda.findFirst)).not.toHaveBeenCalled();
-  });
 });
 
 // ── abrirComanda — RBAC ───────────────────────────────────────────────────────

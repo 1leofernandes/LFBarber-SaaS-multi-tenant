@@ -21,6 +21,7 @@ export function makeClient(overrides: Partial<Client> = {}): Client {
     origem: null,
     street: null,
     anonymizedAt: null,
+    userId: null,
     ...overrides,
   };
 }

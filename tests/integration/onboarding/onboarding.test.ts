@@ -511,7 +511,7 @@ describe("Transaction — owner membership creation", () => {
 
     expect(tx.membership.create).toHaveBeenCalledWith(
       expect.objectContaining({
-        data: expect.objectContaining({ role: "owner" }),
+        data: expect.objectContaining({ role: "admin" }),
       }),
     );
   });

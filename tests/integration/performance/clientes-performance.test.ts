@@ -68,7 +68,7 @@ const SHOP_ID = "shop-clientes-perf";
 function membership() {
   return {
     barbershopId: SHOP_ID,
-    role: "owner" as const,
+    role: "admin" as const,
     userId: "user-1",
     membershipId: "mem-1",
     professionalId: null,

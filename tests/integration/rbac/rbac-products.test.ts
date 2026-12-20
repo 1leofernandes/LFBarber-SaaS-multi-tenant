@@ -3,12 +3,12 @@
  *
  * Guards tested (produtos/actions.ts):
  *   - getProducts:          requireMembership  — all roles, no session blocked
- *   - createProduct:        requireRole(["owner","reception"]) — barber blocked
- *   - updateProduct:        requireRole(["owner","reception"]) — barber blocked
- *   - toggleProductActive:  requireRole(["owner","reception"]) — barber blocked
- *   - deleteCategory:       requireRole("owner") — reception AND barber blocked
- *   - createCategory:       requireRole(["owner","reception"]) — barber blocked
- *   - addStockMovement:     requireRole(["owner","reception"]) — barber blocked
+ *   - createProduct:        requireRole(["admin"]) — barber blocked
+ *   - updateProduct:        requireRole(["admin"]) — barber blocked
+ *   - toggleProductActive:  requireRole(["admin"]) — barber blocked
+ *   - deleteCategory:       requireRole("admin") — reception AND barber blocked
+ *   - createCategory:       requireRole(["admin"]) — barber blocked
+ *   - addStockMovement:     requireRole(["admin"]) — barber blocked
  *
  * Failure criterion:
  *   - Remove requireRole from createProduct → toHaveBeenCalledWith assertion fails
@@ -69,8 +69,7 @@ vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 // ── Constants ──────────────────────────────────────────────────────────────────
 
 const SHOP_A = "shop-a";
-const ownerCtx = () => makeMembershipContext({ barbershopId: SHOP_A, role: MemberRole.owner });
-const receptionCtx = () => makeMembershipContext({ barbershopId: SHOP_A, role: MemberRole.reception });
+const ownerCtx = () => makeMembershipContext({ barbershopId: SHOP_A, role: MemberRole.admin });
 const barberCtx = () => makeMembershipContext({ barbershopId: SHOP_A, role: MemberRole.barber });
 
 // ── Setup ──────────────────────────────────────────────────────────────────────
@@ -87,14 +86,6 @@ describe("RBAC — Products", () => {
   describe("getProducts() & getCategories() — requireMembership", () => {
     it("allows owner to read products", async () => {
       vi.mocked(requireMembership).mockResolvedValue(ownerCtx());
-
-      await getProducts();
-
-      expect(vi.mocked(requireMembership)).toHaveBeenCalledTimes(1);
-    });
-
-    it("allows receptionist to read products", async () => {
-      vi.mocked(requireMembership).mockResolvedValue(receptionCtx());
 
       await getProducts();
 
@@ -126,29 +117,20 @@ describe("RBAC — Products", () => {
     });
   });
 
-  describe("createCategory() — requireRole([owner, reception])", () => {
-    it("calls requireRole with owner and reception", async () => {
+  describe("createCategory() — requireRole([admin])", () => {
+    it("calls requireRole with admin", async () => {
       vi.mocked(requireRole).mockResolvedValue(ownerCtx());
       vi.mocked(db.productCategory.create).mockResolvedValue({} as never);
 
       await createCategory("Produtos");
 
       expect(vi.mocked(requireRole)).toHaveBeenCalledWith(
-        expect.arrayContaining(["owner", "reception"]),
+        expect.arrayContaining(["admin"]),
       );
     });
 
     it("allows owner to create category", async () => {
       vi.mocked(requireRole).mockResolvedValue(ownerCtx());
-      vi.mocked(db.productCategory.create).mockResolvedValue({} as never);
-
-      const result = await createCategory("Produtos");
-
-      expect(result.ok).toBe(true);
-    });
-
-    it("allows receptionist to create category", async () => {
-      vi.mocked(requireRole).mockResolvedValue(receptionCtx());
       vi.mocked(db.productCategory.create).mockResolvedValue({} as never);
 
       const result = await createCategory("Produtos");
@@ -165,15 +147,15 @@ describe("RBAC — Products", () => {
     });
   });
 
-  describe("updateCategory() — requireRole([owner, reception])", () => {
-    it("calls requireRole with owner and reception", async () => {
+  describe("updateCategory() — requireRole([admin])", () => {
+    it("calls requireRole with admin", async () => {
       vi.mocked(requireRole).mockResolvedValue(ownerCtx());
       vi.mocked(db.productCategory.updateMany).mockResolvedValue({ count: 1 });
 
       await updateCategory("cat-1", "Nova");
 
       expect(vi.mocked(requireRole)).toHaveBeenCalledWith(
-        expect.arrayContaining(["owner", "reception"]),
+        expect.arrayContaining(["admin"]),
       );
     });
 
@@ -194,15 +176,7 @@ describe("RBAC — Products", () => {
 
       await deleteCategory("cat-1");
 
-      expect(vi.mocked(requireRole)).toHaveBeenCalledWith("owner");
-    });
-
-    it("blocks receptionist from deleting category — owner-only action", async () => {
-      vi.mocked(requireRole).mockRejectedValue(new Error("UNAUTHORIZED"));
-
-      await expect(deleteCategory("cat-1")).rejects.toThrow();
-
-      expect(vi.mocked(db.productCategory.deleteMany)).not.toHaveBeenCalled();
+      expect(vi.mocked(requireRole)).toHaveBeenCalledWith("admin");
     });
 
     it("blocks barber from deleting category", async () => {
@@ -214,8 +188,8 @@ describe("RBAC — Products", () => {
     });
   });
 
-  describe("createProduct() — requireRole([owner, reception])", () => {
-    it("calls requireRole with owner and reception", async () => {
+  describe("createProduct() — requireRole([admin])", () => {
+    it("calls requireRole with admin", async () => {
       vi.mocked(requireRole).mockResolvedValue(ownerCtx());
       vi.mocked(db.product.create).mockResolvedValue({ id: "prod-1" } as never);
 
@@ -228,7 +202,7 @@ describe("RBAC — Products", () => {
       });
 
       expect(vi.mocked(requireRole)).toHaveBeenCalledWith(
-        expect.arrayContaining(["owner", "reception"]),
+        expect.arrayContaining(["admin"]),
       );
     });
 
@@ -249,8 +223,8 @@ describe("RBAC — Products", () => {
     });
   });
 
-  describe("updateProduct() — requireRole([owner, reception])", () => {
-    it("calls requireRole with owner and reception", async () => {
+  describe("updateProduct() — requireRole([admin])", () => {
+    it("calls requireRole with admin", async () => {
       vi.mocked(requireRole).mockResolvedValue(ownerCtx());
       vi.mocked(db.product.updateMany).mockResolvedValue({ count: 1 });
 
@@ -264,7 +238,7 @@ describe("RBAC — Products", () => {
       });
 
       expect(vi.mocked(requireRole)).toHaveBeenCalledWith(
-        expect.arrayContaining(["owner", "reception"]),
+        expect.arrayContaining(["admin"]),
       );
     });
 
@@ -284,7 +258,7 @@ describe("RBAC — Products", () => {
     });
   });
 
-  describe("toggleProductActive() — requireRole([owner, reception])", () => {
+  describe("toggleProductActive() — requireRole([admin])", () => {
     it("blocks barber from toggling product active state", async () => {
       vi.mocked(requireRole).mockRejectedValue(new Error("UNAUTHORIZED"));
 
@@ -294,8 +268,8 @@ describe("RBAC — Products", () => {
     });
   });
 
-  describe("addStockMovement() — requireRole([owner, reception])", () => {
-    it("calls requireRole with owner and reception", async () => {
+  describe("addStockMovement() — requireRole([admin])", () => {
+    it("calls requireRole with admin", async () => {
       vi.mocked(requireRole).mockResolvedValue(ownerCtx());
       vi.mocked(db.product.findFirst).mockResolvedValue({
         id: "prod-1",
@@ -312,7 +286,7 @@ describe("RBAC — Products", () => {
       });
 
       expect(vi.mocked(requireRole)).toHaveBeenCalledWith(
-        expect.arrayContaining(["owner", "reception"]),
+        expect.arrayContaining(["admin"]),
       );
     });
 

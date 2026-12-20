@@ -59,7 +59,7 @@ const SHOP_B = "shop-avatar-b";
 const PROF_A = "prof-avatar-a";
 
 const ownerCtxA = () =>
-  makeMembershipContext({ barbershopId: SHOP_A, role: "owner" });
+  makeMembershipContext({ barbershopId: SHOP_A, role: "admin" });
 
 // ── Helpers ────────────────────────────────────────────────────────────────────
 

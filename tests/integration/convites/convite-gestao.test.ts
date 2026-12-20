@@ -75,7 +75,7 @@ const MEMBER_ID = "member-1";
 // ── Helpers ────────────────────────────────────────────────────────────────────
 
 function ownerCtx() {
-  return makeMembershipContext({ barbershopId: SHOP_A, role: MemberRole.owner });
+  return makeMembershipContext({ barbershopId: SHOP_A, role: MemberRole.admin });
 }
 
 function mockPendingInvitation(overrides: Record<string, unknown> = {}) {
@@ -175,7 +175,7 @@ describe("revokeMembershipAction() — acessos", () => {
 
   it("returns error when target is the owner", async () => {
     vi.mocked(db.membership.findFirst).mockResolvedValue(
-      { id: MEMBER_ID, role: MemberRole.owner } as never,
+      { id: MEMBER_ID, role: MemberRole.admin } as never,
     );
 
     const result = await revokeMembershipAction(MEMBER_ID);
@@ -328,7 +328,7 @@ describe("updateMembershipComissao() — settings", () => {
 
   it("throws when target professional belongs to the owner (owner has no configurable commission)", async () => {
     vi.mocked(db.professional.findFirst).mockResolvedValue(
-      { id: PROF_ID, membership: { role: MemberRole.owner } } as never,
+      { id: PROF_ID, membership: { role: MemberRole.admin } } as never,
     );
 
     await expect(updateMembershipComissao(comissaoData)).rejects.toThrow(

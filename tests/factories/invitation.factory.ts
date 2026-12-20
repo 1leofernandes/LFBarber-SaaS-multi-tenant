@@ -1,11 +1,12 @@
 import { fakerPT_BR as faker } from "@faker-js/faker";
-import { InvitationStatus, MemberRole, type Invitation } from "@prisma/client";
+import { InvitationStatus, LoginPermission, MemberRole, type Invitation } from "@prisma/client";
 
 export function makeInvitation(overrides: Partial<Invitation> = {}): Invitation {
   return {
     id: faker.string.uuid(),
     email: faker.internet.email().toLowerCase(),
     role: MemberRole.barber,
+    loginProfile: LoginPermission.barbeiro,
     token: faker.string.alphanumeric(32),
     status: InvitationStatus.pending,
     expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),

@@ -13,6 +13,7 @@ export function makeUser(overrides: Partial<User> = {}): User {
     updatedAt: new Date("2024-01-01T00:00:00.000Z"),
     birthDate: null,
     cpf: null,
+    isSuperadmin: false,
     ...overrides,
   };
 }

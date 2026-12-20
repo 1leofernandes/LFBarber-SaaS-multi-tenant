@@ -64,7 +64,7 @@ const COMANDA_A = "comanda-a";
 // ── Helpers ────────────────────────────────────────────────────────────────────
 
 function ownerCtx(barbershopId = SHOP_A) {
-  return makeMembershipContext({ barbershopId, role: MemberRole.owner });
+  return makeMembershipContext({ barbershopId, role: MemberRole.admin });
 }
 
 function mockOpenComanda() {

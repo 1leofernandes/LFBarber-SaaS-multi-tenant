@@ -356,7 +356,7 @@ describe("acceptInvitationAction() — membership creation", () => {
   }
 
   it("creates membership with role from invitation", async () => {
-    setupSuccess({ role: MemberRole.reception });
+    setupSuccess({ role: MemberRole.barber });
     const tx = makeAcceptTx();
     vi.mocked(db.$transaction).mockImplementation(async (fn: unknown) =>
       (fn as (t: typeof tx) => unknown)(tx),
@@ -368,7 +368,7 @@ describe("acceptInvitationAction() — membership creation", () => {
 
     expect(tx.membership.create).toHaveBeenCalledWith(
       expect.objectContaining({
-        data: expect.objectContaining({ role: MemberRole.reception }),
+        data: expect.objectContaining({ role: MemberRole.barber }),
       }),
     );
   });

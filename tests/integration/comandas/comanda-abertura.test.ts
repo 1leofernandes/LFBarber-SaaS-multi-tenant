@@ -63,7 +63,7 @@ const PROF_A = "prof-a";
 function ownerCtx() {
   return makeMembershipContext({
     barbershopId: SHOP_A,
-    role: MemberRole.owner,
+    role: MemberRole.admin,
     professionalId: null,
   });
 }

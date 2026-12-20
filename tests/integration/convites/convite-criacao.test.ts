@@ -59,7 +59,7 @@ const USER_A = "user-owner";
 function ownerCtx() {
   return makeMembershipContext({
     barbershopId: SHOP_A,
-    role: MemberRole.owner,
+    role: MemberRole.admin,
     userId: USER_A,
   });
 }
@@ -74,7 +74,8 @@ function mockBarbershop() {
 
 const baseInput = {
   email: "novo@example.com",
-  role: "reception" as const,
+  role: "barber" as const,
+  professionalId: "prof-1",
   commissionOnServices: false,
   commissionOnProducts: false,
 };
@@ -149,11 +150,6 @@ describe("createInvitationAction() — role validation", () => {
     expect(result).toEqual({ success: true, message: expect.any(String) });
   });
 
-  it("allows reception role without professionalId", async () => {
-    const result = await createInvitationAction({ ...baseInput, role: "reception" });
-
-    expect(result).toEqual({ success: true, message: expect.any(String) });
-  });
 });
 
 // ── createInvitationAction: Duplicate Guards ───────────────────────────────────
@@ -247,13 +243,13 @@ describe("createInvitationAction() — plan guard", () => {
 
 describe("createInvitationAction() — success path", () => {
   it("creates invitation with correct email, role, barbershopId and status pending", async () => {
-    await createInvitationAction({ ...baseInput, role: "reception" });
+    await createInvitationAction(baseInput);
 
     expect(vi.mocked(db.invitation.create)).toHaveBeenCalledWith(
       expect.objectContaining({
         data: expect.objectContaining({
           email: "novo@example.com",
-          role: MemberRole.reception,
+          role: MemberRole.barber,
           barbershopId: SHOP_A,
           status: InvitationStatus.pending,
         }),

@@ -1,5 +1,5 @@
 import { vi } from "vitest";
-import { MemberRole } from "@prisma/client";
+import { LoginPermission, MemberRole } from "@prisma/client";
 import type { MembershipContext } from "@/lib/permissions";
 
 export function makeMembershipContext(
@@ -8,7 +8,8 @@ export function makeMembershipContext(
   return {
     membershipId: "mem-test-id-001",
     userId: "user-test-id-001",
-    role: MemberRole.owner,
+    role: MemberRole.admin,
+    loginProfile: LoginPermission.barbeiro,
     barbershopId: "shop-test-id-001",
     professionalId: "prof-test-id-001",
     ...overrides,
@@ -34,9 +35,9 @@ export function createPermissionsMock(ctx: MembershipContext = makeMembershipCon
     requireRole: vi.fn().mockResolvedValue(ctx),
     requireMembershipWithBilling: vi.fn().mockResolvedValue(ctx),
     checkBillingAccess: vi.fn().mockResolvedValue(undefined),
-    isOwner: (m: MembershipContext) => m.role === "owner",
-    canSeeAllClients: (m: MembershipContext) =>
-      m.role === "owner" || m.role === "reception",
+    isAdmin: (m: MembershipContext) => m.role === "admin",
+    isOwner: (m: MembershipContext) => m.role === "admin",
+    canSeeAllClients: (m: MembershipContext) => m.role === "admin",
     clientScope: vi.fn().mockReturnValue({ barbershopId: ctx.barbershopId }),
     appointmentScope: vi.fn().mockReturnValue({ barbershopId: ctx.barbershopId }),
   };

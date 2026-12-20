@@ -4,13 +4,13 @@
  * Guards tested (comandas/actions.ts):
  *   - getComanda:     requireMembership — all roles pass, no session → blocked
  *   - fecharComanda:  requireMembership — all roles pass
- *   - cancelarComanda: requireRole(["owner"]) — reception AND barber blocked
+ *   - cancelarComanda: requireRole(["admin"]) — reception AND barber blocked
  *   - addServicoItem: requireMembership — all roles pass
  *   - addProdutoItem: requireMembership — all roles pass
  *   - removeItem:     requireMembership — all roles pass
  *
  * Failure criterion:
- *   - Remove requireRole from cancelarComanda → toHaveBeenCalledWith(["owner"]) fails
+ *   - Remove requireRole from cancelarComanda → toHaveBeenCalledWith(["admin"]) fails
  *   - Widen cancelarComanda to include reception → role arg assertion fails
  *   - Remove requireMembership from getComanda → no-auth test fails
  */
@@ -70,8 +70,7 @@ vi.mock("@/lib/logger", () => ({
 // ── Constants ──────────────────────────────────────────────────────────────────
 
 const SHOP_A = "shop-a";
-const ownerCtx = () => makeMembershipContext({ barbershopId: SHOP_A, role: MemberRole.owner });
-const receptionCtx = () => makeMembershipContext({ barbershopId: SHOP_A, role: MemberRole.reception });
+const ownerCtx = () => makeMembershipContext({ barbershopId: SHOP_A, role: MemberRole.admin });
 const barberCtx = () => makeMembershipContext({ barbershopId: SHOP_A, role: MemberRole.barber });
 
 const openComanda = {
@@ -112,15 +111,6 @@ describe("RBAC — Comandas", () => {
       expect(result).not.toBeNull();
     });
 
-    it("allows receptionist to read comanda", async () => {
-      vi.mocked(requireMembership).mockResolvedValue(receptionCtx());
-      vi.mocked(db.comanda.findFirst).mockResolvedValue(openComanda as never);
-
-      await getComanda("comanda-a");
-
-      expect(vi.mocked(requireMembership)).toHaveBeenCalledTimes(1);
-    });
-
     it("allows barber to read comanda", async () => {
       vi.mocked(requireMembership).mockResolvedValue(barberCtx());
       vi.mocked(db.comanda.findFirst).mockResolvedValue(openComanda as never);
@@ -151,16 +141,8 @@ describe("RBAC — Comandas", () => {
       }
 
       expect(vi.mocked(requireRole)).toHaveBeenCalledWith(
-        expect.arrayContaining(["owner"]),
+        expect.arrayContaining(["admin"]),
       );
-    });
-
-    it("blocks receptionist from cancelling comanda", async () => {
-      vi.mocked(requireRole).mockRejectedValue(new Error("UNAUTHORIZED"));
-
-      await expect(cancelarComanda("comanda-a")).rejects.toThrow();
-
-      expect(vi.mocked(db.comanda.findFirst)).not.toHaveBeenCalled();
     });
 
     it("blocks barber from cancelling comanda", async () => {
@@ -209,7 +191,7 @@ describe("RBAC — Comandas", () => {
 
   describe("addServicoItem() — requireMembership", () => {
     it("allows all authenticated roles to add service item", async () => {
-      vi.mocked(requireMembership).mockResolvedValue(receptionCtx());
+      vi.mocked(requireMembership).mockResolvedValue(barberCtx());
       vi.mocked(db.comanda.findFirst).mockResolvedValue(null);
 
       try {

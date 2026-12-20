@@ -2,7 +2,7 @@
  * TEST-02 — Multi-tenant isolation: Professionals
  *
  * Guards tested (profissionais/actions.ts):
- *   1. requireRole("owner") on every mutation
+ *   1. requireRole("admin") on every mutation
  *   2. professional findFirst({ where: { id, barbershopId } }) before any write
  *   3. createProfessional: new professional is always created with membership.barbershopId
  *   4. getProfessionalsData: query scoped to membership.barbershopId
@@ -51,7 +51,7 @@ vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 
 const SHOP_A = "shop-tenant-a";
 const PROF_B = "prof-from-shop-b";
-const ownerCtx = () => makeMembershipContext({ barbershopId: SHOP_A, role: "owner" });
+const ownerCtx = () => makeMembershipContext({ barbershopId: SHOP_A, role: "admin" });
 
 // ── Setup ──────────────────────────────────────────────────────────────────────
 
@@ -100,7 +100,7 @@ describe("MT — Professionals", () => {
 
       await updateProfessional(PROF_B, { name: "X" });
 
-      expect(vi.mocked(requireRole)).toHaveBeenCalledWith("owner");
+      expect(vi.mocked(requireRole)).toHaveBeenCalledWith("admin");
     });
   });
 

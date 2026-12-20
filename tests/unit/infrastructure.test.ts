@@ -40,7 +40,7 @@ describe("TEST-01 — Unit infrastructure", () => {
 
     it("makeMembership defaults to owner role", () => {
       const m = makeMembership();
-      expect(m.role).toBe(MemberRole.owner);
+      expect(m.role).toBe(MemberRole.admin);
       expect(m.isActive).toBe(true);
     });
 
@@ -89,7 +89,7 @@ describe("TEST-01 — Unit infrastructure", () => {
   describe("helpers/membership", () => {
     it("makeMembershipContext defaults to owner role", () => {
       const ctx = makeMembershipContext();
-      expect(ctx.role).toBe(MemberRole.owner);
+      expect(ctx.role).toBe(MemberRole.admin);
       expect(ctx.barbershopId).toBeDefined();
       expect(ctx.membershipId).toBeDefined();
     });

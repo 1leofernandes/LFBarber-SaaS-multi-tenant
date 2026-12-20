@@ -21,6 +21,7 @@ import { getAgendaMonthSummary } from "@/app/(dashboard)/dashboard/agenda/agenda
 
 vi.mock("@/lib/db", () => ({
   db: {
+    barbershop: { findUnique: vi.fn(async () => ({ name: "Barbearia Teste" })) },
     appointment: { findMany: vi.fn() },
   },
 }));
@@ -34,7 +35,7 @@ vi.mock("@/lib/permissions", () => ({
 
 const SHOP_ID = "shop-month-test";
 
-function membership(role: MemberRole = MemberRole.owner) {
+function membership(role: MemberRole = MemberRole.admin) {
   return {
     barbershopId: SHOP_ID,
     role,
@@ -127,7 +128,7 @@ describe("getAgendaMonthSummary — daysSummary grouping", () => {
   it("counts a single appointment on the correct BRT day", async () => {
     // 2026-06-17T10:00:00Z = 07:00 BRT → "2026-06-17"
     vi.mocked(db.appointment.findMany).mockResolvedValue([
-      { id: "appt-1", date: new Date("2026-06-17T10:00:00.000Z"), clientName: "João" } as never,
+      { id: "appt-1", date: new Date("2026-06-17T10:00:00.000Z"), endTime: new Date("2026-06-17T10:00:00.000Z"), clientName: "João" } as never,
     ]);
     const result = await getAgendaMonthSummary("2026-06-01");
     expect(result.daysSummary["2026-06-17"].count).toBe(1);
@@ -135,7 +136,7 @@ describe("getAgendaMonthSummary — daysSummary grouping", () => {
 
   it("populates appointments array with id, time (BRT) and clientName", async () => {
     vi.mocked(db.appointment.findMany).mockResolvedValue([
-      { id: "appt-1", date: new Date("2026-06-17T10:00:00.000Z"), clientName: "João" } as never,
+      { id: "appt-1", date: new Date("2026-06-17T10:00:00.000Z"), endTime: new Date("2026-06-17T10:00:00.000Z"), clientName: "João" } as never,
     ]);
     const result = await getAgendaMonthSummary("2026-06-01");
     expect(result.daysSummary["2026-06-17"].appointments).toHaveLength(1);
@@ -148,9 +149,9 @@ describe("getAgendaMonthSummary — daysSummary grouping", () => {
 
   it("counts multiple appointments on the same day", async () => {
     vi.mocked(db.appointment.findMany).mockResolvedValue([
-      { id: "a1", date: new Date("2026-06-17T09:00:00.000Z"), clientName: "A" } as never,
-      { id: "a2", date: new Date("2026-06-17T11:00:00.000Z"), clientName: "B" } as never,
-      { id: "a3", date: new Date("2026-06-17T15:00:00.000Z"), clientName: "C" } as never,
+      { id: "a1", date: new Date("2026-06-17T09:00:00.000Z"), endTime: new Date("2026-06-17T09:00:00.000Z"), clientName: "A" } as never,
+      { id: "a2", date: new Date("2026-06-17T11:00:00.000Z"), endTime: new Date("2026-06-17T11:00:00.000Z"), clientName: "B" } as never,
+      { id: "a3", date: new Date("2026-06-17T15:00:00.000Z"), endTime: new Date("2026-06-17T15:00:00.000Z"), clientName: "C" } as never,
     ]);
     const result = await getAgendaMonthSummary("2026-06-01");
     expect(result.daysSummary["2026-06-17"].count).toBe(3);
@@ -158,10 +159,10 @@ describe("getAgendaMonthSummary — daysSummary grouping", () => {
 
   it("distributes appointments across multiple days", async () => {
     vi.mocked(db.appointment.findMany).mockResolvedValue([
-      { id: "a1", date: new Date("2026-06-16T12:00:00.000Z"), clientName: "A" } as never,
-      { id: "a2", date: new Date("2026-06-17T10:00:00.000Z"), clientName: "B" } as never,
-      { id: "a3", date: new Date("2026-06-17T14:00:00.000Z"), clientName: "C" } as never,
-      { id: "a4", date: new Date("2026-06-20T09:00:00.000Z"), clientName: "D" } as never,
+      { id: "a1", date: new Date("2026-06-16T12:00:00.000Z"), endTime: new Date("2026-06-16T12:00:00.000Z"), clientName: "A" } as never,
+      { id: "a2", date: new Date("2026-06-17T10:00:00.000Z"), endTime: new Date("2026-06-17T10:00:00.000Z"), clientName: "B" } as never,
+      { id: "a3", date: new Date("2026-06-17T14:00:00.000Z"), endTime: new Date("2026-06-17T14:00:00.000Z"), clientName: "C" } as never,
+      { id: "a4", date: new Date("2026-06-20T09:00:00.000Z"), endTime: new Date("2026-06-20T09:00:00.000Z"), clientName: "D" } as never,
     ]);
     const result = await getAgendaMonthSummary("2026-06-01");
     expect(result.daysSummary["2026-06-16"].count).toBe(1);
@@ -173,7 +174,7 @@ describe("getAgendaMonthSummary — daysSummary grouping", () => {
   it("handles BRT midnight boundary: 22:00 UTC prev day = 19:00 BRT same day", async () => {
     // 2026-06-17T22:00:00Z = 19:00 BRT → still "2026-06-17"
     vi.mocked(db.appointment.findMany).mockResolvedValue([
-      { id: "a1", date: new Date("2026-06-17T22:00:00.000Z"), clientName: "X" } as never,
+      { id: "a1", date: new Date("2026-06-17T22:00:00.000Z"), endTime: new Date("2026-06-17T22:00:00.000Z"), clientName: "X" } as never,
     ]);
     const result = await getAgendaMonthSummary("2026-06-01");
     expect(result.daysSummary["2026-06-17"].count).toBe(1);
@@ -183,7 +184,7 @@ describe("getAgendaMonthSummary — daysSummary grouping", () => {
   it("handles BRT midnight boundary: 03:00 UTC = 00:00 BRT (same day)", async () => {
     // 2026-06-18T03:00:00Z = 00:00 BRT on June 18 → "2026-06-18"
     vi.mocked(db.appointment.findMany).mockResolvedValue([
-      { id: "a1", date: new Date("2026-06-18T03:00:00.000Z"), clientName: "X" } as never,
+      { id: "a1", date: new Date("2026-06-18T03:00:00.000Z"), endTime: new Date("2026-06-18T03:00:00.000Z"), clientName: "X" } as never,
     ]);
     const result = await getAgendaMonthSummary("2026-06-01");
     expect(result.daysSummary["2026-06-18"].count).toBe(1);
@@ -195,6 +196,7 @@ describe("getAgendaMonthSummary — daysSummary grouping", () => {
       id: `appt-${i}`,
       date: new Date(`2026-06-17T${String(8 + i).padStart(2, "0")}:00:00.000Z`),
       clientName: `Client ${i}`,
+      service: { durationMin: 30 },
     }));
     vi.mocked(db.appointment.findMany).mockResolvedValue(rows as never);
     const result = await getAgendaMonthSummary("2026-06-01");

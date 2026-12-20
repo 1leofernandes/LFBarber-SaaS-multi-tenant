@@ -68,7 +68,7 @@ const COMANDA_A = "comanda-a";
 // ── Helpers ────────────────────────────────────────────────────────────────────
 
 function ownerCtx() {
-  return makeMembershipContext({ barbershopId: SHOP_A, role: MemberRole.owner });
+  return makeMembershipContext({ barbershopId: SHOP_A, role: MemberRole.admin });
 }
 
 function makeFechamentoTx() {

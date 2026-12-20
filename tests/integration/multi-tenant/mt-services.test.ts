@@ -2,7 +2,7 @@
  * TEST-02 — Multi-tenant isolation: Services
  *
  * Guards tested (settings/actions.ts):
- *   1. updateService: requireRole("owner") + service findFirst({ barbershopId })
+ *   1. updateService: requireRole("admin") + service findFirst({ barbershopId })
  *   2. deleteService: same double guard
  *   3. toggleServiceActive: same double guard
  *   4. addService: new service is always created with membership.barbershopId
@@ -54,7 +54,7 @@ vi.mock("resend", () => ({
 
 const SHOP_A = "shop-tenant-a";
 const SVC_B = "svc-from-shop-b";
-const ownerCtx = () => makeMembershipContext({ barbershopId: SHOP_A, role: "owner" });
+const ownerCtx = () => makeMembershipContext({ barbershopId: SHOP_A, role: "admin" });
 
 // ── Setup ──────────────────────────────────────────────────────────────────────
 
@@ -100,7 +100,7 @@ describe("MT — Services", () => {
 
     it("requires owner role before touching any service", async () => {
       await updateService(null, makeServiceFormData());
-      expect(vi.mocked(requireRole)).toHaveBeenCalledWith("owner");
+      expect(vi.mocked(requireRole)).toHaveBeenCalledWith("admin");
     });
   });
 

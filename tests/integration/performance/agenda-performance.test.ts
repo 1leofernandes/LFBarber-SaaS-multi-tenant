@@ -36,6 +36,7 @@ import {
 
 vi.mock("@/lib/db", () => ({
   db: {
+    barbershop: { findUnique: vi.fn(async () => ({ name: "Barbearia Teste" })) },
     professional: { findMany: vi.fn() },
     appointment: { findMany: vi.fn() },
     businessHour: { findFirst: vi.fn() },
@@ -57,7 +58,7 @@ const SHOP_ID = "shop-agenda-perf";
 
 // ── Helpers ────────────────────────────────────────────────────────────────────
 
-function membership(role: MemberRole = MemberRole.owner) {
+function membership(role: MemberRole = MemberRole.admin) {
   return {
     barbershopId: SHOP_ID,
     role,

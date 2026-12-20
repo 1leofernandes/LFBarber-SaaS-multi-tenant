@@ -46,6 +46,6 @@ describe("TEST-01 — Integration infrastructure", () => {
     const shop = makeBarbershop({ ...PLAN_FIXTURES.suspended });
     expect(shop.planStatus).toBe(PlanStatus.suspended);
     expect(shop.trialEndsAt).toBeNull();
-    expect(shop.asaasCustomerId).toBe("cus_000002");
+    expect(shop.platformBillingCustomerId).toBe("cus_000002");
   });
 });

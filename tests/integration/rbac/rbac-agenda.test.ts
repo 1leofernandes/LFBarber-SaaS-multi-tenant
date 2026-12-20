@@ -3,7 +3,7 @@
  *
  * Guards tested (agenda/agenda-actions.ts):
  *   - getAgendaDay:           requireMembership  — all roles pass; no session → blocked
- *   - moveAppointment:        requireRole(["owner","reception"]) — barber blocked
+ *   - moveAppointment:        requireRole(["admin"]) — barber blocked
  *   - createQuickAppointment: requireMembership + inline barber professionalId check
  *
  * Failure criterion:
@@ -27,7 +27,9 @@ import { MemberRole } from "@prisma/client";
 
 vi.mock("@/lib/db", () => ({
   db: {
+    barbershop: { findUnique: vi.fn(async () => ({ name: "Barbearia Teste" })) },
     professional: { findMany: vi.fn() },
+    user: { findUnique: vi.fn(async () => ({ isSuperadmin: false })) },
     appointment: { findMany: vi.fn(), findFirst: vi.fn(), create: vi.fn(), update: vi.fn(), updateMany: vi.fn() },
     businessHour: { findFirst: vi.fn() },
     timeBlock: { findMany: vi.fn() },
@@ -63,8 +65,7 @@ vi.mock("@/lib/logger", () => ({
 
 const SHOP_A = "shop-a";
 
-const ownerCtx = () => makeMembershipContext({ barbershopId: SHOP_A, role: MemberRole.owner });
-const receptionCtx = () => makeMembershipContext({ barbershopId: SHOP_A, role: MemberRole.reception });
+const ownerCtx = () => makeMembershipContext({ barbershopId: SHOP_A, role: MemberRole.admin });
 const barberCtx = () =>
   makeMembershipContext({
     barbershopId: SHOP_A,
@@ -94,14 +95,6 @@ describe("RBAC — Agenda", () => {
       expect(vi.mocked(requireMembership)).toHaveBeenCalledTimes(1);
     });
 
-    it("allows receptionist to access agenda", async () => {
-      vi.mocked(requireMembership).mockResolvedValue(receptionCtx());
-
-      await getAgendaDay("2026-01-15");
-
-      expect(vi.mocked(requireMembership)).toHaveBeenCalledTimes(1);
-    });
-
     it("allows barber to access agenda (scoped to own appointments)", async () => {
       vi.mocked(requireMembership).mockResolvedValue(barberCtx());
 
@@ -120,7 +113,7 @@ describe("RBAC — Agenda", () => {
   });
 
   describe("moveAppointment()", () => {
-    it("calls requireRole with [owner, reception] — blocks barber by design", async () => {
+    it("calls requireRole with [admin] — blocks barber by design", async () => {
       vi.mocked(requireRole).mockResolvedValue(ownerCtx());
       const { moveAppointmentCore } = await import("@/lib/appointment-core");
       vi.mocked(moveAppointmentCore).mockResolvedValue({ success: true });
@@ -128,22 +121,12 @@ describe("RBAC — Agenda", () => {
       await moveAppointment("appt-a", "prof-b");
 
       expect(vi.mocked(requireRole)).toHaveBeenCalledWith(
-        expect.arrayContaining(["owner", "reception"]),
+        expect.arrayContaining(["admin"]),
       );
     });
 
     it("allows owner to move appointment", async () => {
       vi.mocked(requireRole).mockResolvedValue(ownerCtx());
-      const { moveAppointmentCore } = await import("@/lib/appointment-core");
-      vi.mocked(moveAppointmentCore).mockResolvedValue({ success: true });
-
-      const result = await moveAppointment("appt-a", "prof-b");
-
-      expect(result.success).toBe(true);
-    });
-
-    it("allows receptionist to move appointment", async () => {
-      vi.mocked(requireRole).mockResolvedValue(receptionCtx());
       const { moveAppointmentCore } = await import("@/lib/appointment-core");
       vi.mocked(moveAppointmentCore).mockResolvedValue({ success: true });
 

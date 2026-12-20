@@ -62,7 +62,8 @@ function mockMembership() {
   vi.mocked(requireMembership).mockResolvedValue({
     membershipId: "mem-1",
     userId: "user-1",
-    role: "owner" as never,
+    role: "admin" as never,
+    loginProfile: "barbeiro" as never,
     barbershopId: SHOP_A,
     professionalId: null,
   });

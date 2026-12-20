@@ -102,7 +102,7 @@ beforeEach(() => {
   vi.mocked(getCurrentMembership).mockResolvedValue({
     userId,
     barbershopId: SHOP_ID,
-    role: MemberRole.owner,
+    role: MemberRole.admin,
     membershipId: "mem-1",
     professionalId: null,
     commissionOnServices: false,
@@ -276,7 +276,7 @@ describe("Rate limiting (20 req/min per user)", () => {
     vi.mocked(getCurrentMembership).mockResolvedValue({
       userId: rlUserId,
       barbershopId: SHOP_ID,
-      role: MemberRole.owner,
+      role: MemberRole.admin,
       membershipId: "mem-rl",
       professionalId: null,
       commissionOnServices: false,
@@ -304,7 +304,7 @@ describe("Rate limiting (20 req/min per user)", () => {
     vi.mocked(getCurrentMembership).mockResolvedValue({
       userId: userA,
       barbershopId: SHOP_ID,
-      role: MemberRole.owner,
+      role: MemberRole.admin,
       membershipId: "mem-a",
       professionalId: null,
       commissionOnServices: false,
@@ -320,7 +320,7 @@ describe("Rate limiting (20 req/min per user)", () => {
     vi.mocked(getCurrentMembership).mockResolvedValue({
       userId: userB,
       barbershopId: SHOP_ID,
-      role: MemberRole.owner,
+      role: MemberRole.admin,
       membershipId: "mem-b",
       professionalId: null,
       commissionOnServices: false,

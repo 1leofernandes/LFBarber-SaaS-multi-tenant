@@ -85,7 +85,7 @@ function makeMembership(overrides: Partial<{ role: MemberRole }> = {}) {
   return {
     userId: USER_ID,
     barbershopId: SHOP_ID,
-    role: MemberRole.owner,
+    role: MemberRole.admin,
     membershipId: "mem-1",
     professionalId: null,
     commissionOnServices: false,

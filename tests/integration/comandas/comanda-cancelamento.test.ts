@@ -5,7 +5,7 @@
  * src/app/(dashboard)/dashboard/comandas/actions.ts
  *
  * Key business rules:
- * - Only owners can cancel (requireRole(["owner"]))
+ * - Only owners can cancel (requireRole(["admin"]))
  * - Stock rollback only when cancelling a CLOSED comanda
  * - Appointment cancelled (if not already cancelled/completed)
  * - CRM edge case: open comanda cancelled + appointment already completed →
@@ -61,7 +61,7 @@ const COMANDA_A = "comanda-a";
 // ── Helpers ────────────────────────────────────────────────────────────────────
 
 function ownerCtx() {
-  return makeMembershipContext({ barbershopId: SHOP_A, role: MemberRole.owner });
+  return makeMembershipContext({ barbershopId: SHOP_A, role: MemberRole.admin });
 }
 
 function makeCancelamentoTx() {
@@ -118,7 +118,7 @@ describe("cancelarComanda()", () => {
       /* redirect */
     }
 
-    expect(vi.mocked(requireRole)).toHaveBeenCalledWith(["owner"]);
+    expect(vi.mocked(requireRole)).toHaveBeenCalledWith(["admin"]);
   });
 
   it("throws when comanda not found", async () => {

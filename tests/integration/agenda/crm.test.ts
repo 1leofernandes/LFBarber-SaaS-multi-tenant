@@ -41,7 +41,7 @@ vi.mock("@/lib/logger", () => ({
 
 const SHOP_A = "shop-a";
 const CLIENT_A = "client-a";
-const ownerAuth = { role: "owner", professionalId: null, barbershopId: SHOP_A };
+const ownerAuth = { role: "admin", professionalId: null, barbershopId: SHOP_A };
 
 // ── Helpers ────────────────────────────────────────────────────────────────────
 

@@ -45,7 +45,7 @@ const PROF_A = "prof-a";
 // 2026-06-15 13:00 UTC = 10:00 Brasília. Service 30 min → endDate = 13:30 UTC.
 const DATE_ISO = "2026-06-15T13:00:00.000Z";
 
-const ownerAuth = { role: "owner", professionalId: null, barbershopId: SHOP_A };
+const ownerAuth = { role: "admin", professionalId: null, barbershopId: SHOP_A };
 
 // ── Helpers ────────────────────────────────────────────────────────────────────
 

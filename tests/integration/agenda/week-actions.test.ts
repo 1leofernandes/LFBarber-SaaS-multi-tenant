@@ -19,6 +19,7 @@ import { getAgendaWeek } from "@/app/(dashboard)/dashboard/agenda/agenda-actions
 
 vi.mock("@/lib/db", () => ({
   db: {
+    barbershop: { findUnique: vi.fn(async () => ({ name: "Barbearia Teste" })) },
     professional: { findMany: vi.fn() },
     appointment: { findMany: vi.fn() },
     businessHour: { findMany: vi.fn() },
@@ -35,7 +36,7 @@ vi.mock("@/lib/permissions", () => ({
 
 const SHOP_ID = "shop-week-test";
 
-function membership(role: MemberRole = MemberRole.owner) {
+function membership(role: MemberRole = MemberRole.admin) {
   return {
     barbershopId: SHOP_ID,
     role,

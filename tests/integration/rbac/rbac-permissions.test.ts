@@ -36,6 +36,7 @@ vi.mock("@/auth", () => ({ auth: vi.fn() }));
 vi.mock("@/lib/db", () => ({
   db: {
     membership: { findFirst: vi.fn() },
+    user: { findUnique: vi.fn(async () => ({ isSuperadmin: false })) },
     barbershop: { findUnique: vi.fn() },
   },
 }));
@@ -101,20 +102,20 @@ describe("getCurrentMembership()", () => {
 
   it("returns MembershipContext when session and membership exist", async () => {
     mockSession("user-id");
-    mockDbMembership(MemberRole.owner);
+    mockDbMembership(MemberRole.admin);
 
     const result = await getCurrentMembership();
 
     expect(result).toMatchObject({
       userId: "user-id",
-      role: MemberRole.owner,
+      role: MemberRole.admin,
       barbershopId: SHOP_A,
     });
   });
 
   it("looks up membership by userId with isActive:true filter", async () => {
     mockSession("user-id");
-    mockDbMembership(MemberRole.owner);
+    mockDbMembership(MemberRole.admin);
 
     await getCurrentMembership();
 
@@ -148,21 +149,12 @@ describe("requireMembership()", () => {
 
   it("returns MembershipContext for an authenticated owner", async () => {
     mockSession("user-id");
-    mockDbMembership(MemberRole.owner);
+    mockDbMembership(MemberRole.admin);
 
     const ctx = await requireMembership();
 
-    expect(ctx.role).toBe(MemberRole.owner);
+    expect(ctx.role).toBe(MemberRole.admin);
     expect(ctx.barbershopId).toBe(SHOP_A);
-  });
-
-  it("returns MembershipContext for an authenticated receptionist", async () => {
-    mockSession("user-id");
-    mockDbMembership(MemberRole.reception);
-
-    const ctx = await requireMembership();
-
-    expect(ctx.role).toBe(MemberRole.reception);
   });
 
   it("returns MembershipContext for an authenticated barber", async () => {
@@ -177,54 +169,35 @@ describe("requireMembership()", () => {
 
 // ── requireRole ───────────────────────────────────────────────────────────────
 
-describe('requireRole("owner")', () => {
+describe('requireRole("admin")', () => {
   it("grants access to owner", async () => {
     mockSession("user-id");
-    mockDbMembership(MemberRole.owner);
+    mockDbMembership(MemberRole.admin);
 
-    const ctx = await requireRole("owner");
+    const ctx = await requireRole("admin");
 
-    expect(ctx.role).toBe(MemberRole.owner);
+    expect(ctx.role).toBe(MemberRole.admin);
     expect(vi.mocked(redirect)).not.toHaveBeenCalled();
-  });
-
-  it("redirects receptionist to /dashboard", async () => {
-    mockSession("user-id");
-    mockDbMembership(MemberRole.reception);
-
-    await expect(requireRole("owner")).rejects.toThrow("NEXT_REDIRECT");
-
-    expect(vi.mocked(redirect)).toHaveBeenCalledWith("/dashboard");
   });
 
   it("redirects barber to /dashboard", async () => {
     mockSession("user-id");
     mockDbMembership(MemberRole.barber);
 
-    await expect(requireRole("owner")).rejects.toThrow("NEXT_REDIRECT");
+    await expect(requireRole("admin")).rejects.toThrow("NEXT_REDIRECT");
 
     expect(vi.mocked(redirect)).toHaveBeenCalledWith("/dashboard");
   });
 });
 
-describe('requireRole(["owner","reception"])', () => {
+describe('requireRole(["admin"])', () => {
   it("grants access to owner", async () => {
     mockSession("user-id");
-    mockDbMembership(MemberRole.owner);
+    mockDbMembership(MemberRole.admin);
 
-    const ctx = await requireRole(["owner", "reception"]);
+    const ctx = await requireRole(["admin"]);
 
-    expect(ctx.role).toBe(MemberRole.owner);
-    expect(vi.mocked(redirect)).not.toHaveBeenCalled();
-  });
-
-  it("grants access to receptionist", async () => {
-    mockSession("user-id");
-    mockDbMembership(MemberRole.reception);
-
-    const ctx = await requireRole(["owner", "reception"]);
-
-    expect(ctx.role).toBe(MemberRole.reception);
+    expect(ctx.role).toBe(MemberRole.admin);
     expect(vi.mocked(redirect)).not.toHaveBeenCalled();
   });
 
@@ -232,7 +205,7 @@ describe('requireRole(["owner","reception"])', () => {
     mockSession("user-id");
     mockDbMembership(MemberRole.barber);
 
-    await expect(requireRole(["owner", "reception"])).rejects.toThrow(
+    await expect(requireRole(["admin"])).rejects.toThrow(
       "NEXT_REDIRECT",
     );
 
@@ -320,7 +293,7 @@ describe("checkBillingAccess()", () => {
 describe("requireMembershipWithBilling()", () => {
   it("checks billing access for owner role", async () => {
     mockSession("user-id");
-    mockDbMembership(MemberRole.owner);
+    mockDbMembership(MemberRole.admin);
     vi.mocked(db.barbershop.findUnique).mockResolvedValue({
       planStatus: PlanStatus.active,
       trialEndsAt: null,
@@ -328,18 +301,8 @@ describe("requireMembershipWithBilling()", () => {
 
     const ctx = await requireMembershipWithBilling();
 
-    expect(ctx.role).toBe(MemberRole.owner);
+    expect(ctx.role).toBe(MemberRole.admin);
     expect(vi.mocked(db.barbershop.findUnique)).toHaveBeenCalled();
-  });
-
-  it("skips billing check for receptionist — only owner pays", async () => {
-    mockSession("user-id");
-    mockDbMembership(MemberRole.reception);
-
-    const ctx = await requireMembershipWithBilling();
-
-    expect(ctx.role).toBe(MemberRole.reception);
-    expect(vi.mocked(db.barbershop.findUnique)).not.toHaveBeenCalled();
   });
 
   it("skips billing check for barber — only owner pays", async () => {
@@ -357,11 +320,7 @@ describe("requireMembershipWithBilling()", () => {
 
 describe("isOwner()", () => {
   it("returns true for owner", () => {
-    expect(isOwner(makeMembershipContext({ role: MemberRole.owner }))).toBe(true);
-  });
-
-  it("returns false for receptionist", () => {
-    expect(isOwner(makeMembershipContext({ role: MemberRole.reception }))).toBe(false);
+    expect(isOwner(makeMembershipContext({ role: MemberRole.admin }))).toBe(true);
   });
 
   it("returns false for barber", () => {
@@ -371,11 +330,7 @@ describe("isOwner()", () => {
 
 describe("canSeeAllClients()", () => {
   it("returns true for owner", () => {
-    expect(canSeeAllClients(makeMembershipContext({ role: MemberRole.owner }))).toBe(true);
-  });
-
-  it("returns true for receptionist", () => {
-    expect(canSeeAllClients(makeMembershipContext({ role: MemberRole.reception }))).toBe(true);
+    expect(canSeeAllClients(makeMembershipContext({ role: MemberRole.admin }))).toBe(true);
   });
 
   it("returns false for barber — barber sees only own clients", () => {
@@ -385,13 +340,7 @@ describe("canSeeAllClients()", () => {
 
 describe("clientScope()", () => {
   it("returns broad barbershopId-only scope for owner", () => {
-    const scope = clientScope(makeMembershipContext({ role: MemberRole.owner, barbershopId: SHOP_A }));
-
-    expect(scope).toEqual({ barbershopId: SHOP_A });
-  });
-
-  it("returns broad barbershopId-only scope for receptionist", () => {
-    const scope = clientScope(makeMembershipContext({ role: MemberRole.reception, barbershopId: SHOP_A }));
+    const scope = clientScope(makeMembershipContext({ role: MemberRole.admin, barbershopId: SHOP_A }));
 
     expect(scope).toEqual({ barbershopId: SHOP_A });
   });
@@ -414,13 +363,7 @@ describe("clientScope()", () => {
 
 describe("appointmentScope()", () => {
   it("returns broad scope for owner", () => {
-    const scope = appointmentScope(makeMembershipContext({ role: MemberRole.owner, barbershopId: SHOP_A }));
-
-    expect(scope).toEqual({ barbershopId: SHOP_A });
-  });
-
-  it("returns broad scope for receptionist", () => {
-    const scope = appointmentScope(makeMembershipContext({ role: MemberRole.reception, barbershopId: SHOP_A }));
+    const scope = appointmentScope(makeMembershipContext({ role: MemberRole.admin, barbershopId: SHOP_A }));
 
     expect(scope).toEqual({ barbershopId: SHOP_A });
   });

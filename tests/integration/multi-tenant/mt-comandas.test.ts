@@ -4,7 +4,7 @@
  * Guards tested:
  *   1. getComanda: findFirst({ where: { id, barbershopId } }) — read isolation
  *   2. fecharComanda: same findFirst guard before any write
- *   3. cancelarComanda: requireRole("owner") + findFirst guard
+ *   3. cancelarComanda: requireRole("admin") + findFirst guard
  *   4. addServicoItem: comanda AND service both scoped to barbershopId
  *   5. addProdutoItem: comanda AND product both scoped to barbershopId
  *   6. removeItem: item.comanda.barbershopId !== membership.barbershopId
@@ -65,7 +65,7 @@ vi.mock("@/lib/logger", () => ({
 const SHOP_A = "shop-tenant-a";
 const SHOP_B = "shop-tenant-b";
 const COMANDA_B = "comanda-from-shop-b";
-const ownerCtx = () => makeMembershipContext({ barbershopId: SHOP_A, role: "owner" });
+const ownerCtx = () => makeMembershipContext({ barbershopId: SHOP_A, role: "admin" });
 
 // ── Setup ──────────────────────────────────────────────────────────────────────
 
@@ -166,7 +166,7 @@ describe("MT — Comandas", () => {
 
       // requireRole + barbershopId in WHERE
       expect(vi.mocked(requireRole)).toHaveBeenCalledWith(
-        expect.arrayContaining(["owner"]),
+        expect.arrayContaining(["admin"]),
       );
       expect(vi.mocked(db.comanda.findFirst)).toHaveBeenCalledWith(
         expect.objectContaining({

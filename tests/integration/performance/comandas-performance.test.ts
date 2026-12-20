@@ -50,7 +50,7 @@ const SHOP_ID = "shop-comanda-perf";
 
 // ── Helpers ────────────────────────────────────────────────────────────────────
 
-function membership(role = MemberRole.owner) {
+function membership(role = MemberRole.admin) {
   return {
     barbershopId: SHOP_ID,
     role,

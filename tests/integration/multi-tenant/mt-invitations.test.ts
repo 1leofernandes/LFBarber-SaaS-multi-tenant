@@ -2,9 +2,9 @@
  * TEST-02 — Multi-tenant isolation: Invitations & Access Control
  *
  * Guards tested (settings/actions.ts + convite/[token]/actions.ts):
- *   1. revogarConvite: requireRole("owner") + updateMany with barbershopId filter
- *   2. reenviarConvite: requireRole("owner") + findFirst({ id, barbershopId }) guard
- *   3. revogarMembro: requireRole("owner") + membership findFirst({ id, barbershopId })
+ *   1. revogarConvite: requireRole("admin") + updateMany with barbershopId filter
+ *   2. reenviarConvite: requireRole("admin") + findFirst({ id, barbershopId }) guard
+ *   3. revogarMembro: requireRole("admin") + membership findFirst({ id, barbershopId })
  *   4. acceptInvitationAction: membership created with invitation.barbershopId (not user-controlled)
  */
 
@@ -13,7 +13,7 @@ import { db } from "@/lib/db";
 import { requireRole } from "@/lib/permissions";
 import { acceptInvitationAction } from "@/app/convite/[token]/actions";
 import { makeMembershipContext } from "../../helpers/membership";
-import { InvitationStatus, MemberRole } from "@prisma/client";
+import { InvitationStatus, LoginPermission, MemberRole } from "@prisma/client";
 
 // ── Mocks ──────────────────────────────────────────────────────────────────────
 
@@ -63,7 +63,7 @@ vi.mock("@/lib/logger", () => ({
 
 const SHOP_A = "shop-tenant-a";
 const SHOP_B = "shop-tenant-b";
-const ownerCtx = () => makeMembershipContext({ barbershopId: SHOP_A, role: "owner" });
+const ownerCtx = () => makeMembershipContext({ barbershopId: SHOP_A, role: "admin" });
 
 // ── Setup ──────────────────────────────────────────────────────────────────────
 
@@ -102,6 +102,7 @@ describe("MT — Invitations & Access Control", () => {
         barbershopId: SHOP_A,
         email: "user@example.com",
         role: MemberRole.barber,
+        loginProfile: LoginPermission.barbeiro,
         expiresAt: new Date(Date.now() + 86400000),
         invitedById: "owner-id",
         professionalId: null,
@@ -130,6 +131,7 @@ describe("MT — Invitations & Access Control", () => {
         barbershopId: SHOP_B, // The invitation is for shop B
         email: "newmember@example.com",
         role: MemberRole.barber,
+        loginProfile: LoginPermission.barbeiro,
         expiresAt: new Date(Date.now() + 86400000),
         invitedById: "owner-b-id",
         professionalId: null,
@@ -151,6 +153,7 @@ describe("MT — Invitations & Access Control", () => {
         updatedAt: new Date(),
         birthDate: null,
         cpf: null,
+        isSuperadmin: false,
       });
       vi.mocked(db.membership.findFirst).mockResolvedValue(null); // not already member
 

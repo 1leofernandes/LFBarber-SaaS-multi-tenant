@@ -5,15 +5,15 @@
  *   settings/actions.ts:
  *     - getAcessosData, addService, updateService, deleteService, toggleServiceActive,
  *       revogarConvite, reenviarConvite, revogarMembro, updateMembershipComissao
- *       → ALL: requireRole("owner")
+ *       → ALL: requireRole("admin")
  *
  *   settings/acessos/actions.ts:
  *     - createInvitationAction, revokeMembershipAction, revokeInvitationAction,
  *       resendInvitationAction, getAcessosData
- *       → ALL: requireRole("owner")
+ *       → ALL: requireRole("admin")
  *
  * Failure criterion:
- *   - Remove requireRole from any function → toHaveBeenCalledWith("owner") fails
+ *   - Remove requireRole from any function → toHaveBeenCalledWith("admin") fails
  *   - Change requireRole to requireMembership → role assertion fails
  *   - Widen to include reception → "owner" assertion fails
  */
@@ -88,7 +88,7 @@ vi.mock("@/lib/plans", () => ({
 // ── Constants ──────────────────────────────────────────────────────────────────
 
 const SHOP_A = "shop-a";
-const ownerCtx = () => makeMembershipContext({ barbershopId: SHOP_A, role: MemberRole.owner });
+const ownerCtx = () => makeMembershipContext({ barbershopId: SHOP_A, role: MemberRole.admin });
 
 // ── Setup ──────────────────────────────────────────────────────────────────────
 
@@ -119,21 +119,9 @@ describe("RBAC — Settings (owner-only)", () => {
       fd.set("price", "2500");
       await addService(null, fd);
 
-      expect(vi.mocked(requireRole)).toHaveBeenCalledWith("owner");
+      expect(vi.mocked(requireRole)).toHaveBeenCalledWith("admin");
     });
 
-    it("blocks receptionist from adding service", async () => {
-      blockAll();
-
-      const fd = new FormData();
-      fd.set("name", "Corte");
-      fd.set("duration", "30");
-      fd.set("price", "2500");
-
-      await expect(addService(null, fd)).rejects.toThrow();
-
-      expect(vi.mocked(db.service.create)).not.toHaveBeenCalled();
-    });
   });
 
   describe("updateService()", () => {
@@ -148,7 +136,7 @@ describe("RBAC — Settings (owner-only)", () => {
       fd.set("price", "2500");
       await updateService(null, fd);
 
-      expect(vi.mocked(requireRole)).toHaveBeenCalledWith("owner");
+      expect(vi.mocked(requireRole)).toHaveBeenCalledWith("admin");
     });
 
     it("blocks barber from updating service", async () => {
@@ -177,16 +165,9 @@ describe("RBAC — Settings (owner-only)", () => {
         // expected: service not found
       }
 
-      expect(vi.mocked(requireRole)).toHaveBeenCalledWith("owner");
+      expect(vi.mocked(requireRole)).toHaveBeenCalledWith("admin");
     });
 
-    it("blocks receptionist from deleting service", async () => {
-      blockAll();
-
-      await expect(deleteService("svc-1")).rejects.toThrow();
-
-      expect(vi.mocked(db.service.findFirst)).not.toHaveBeenCalled();
-    });
   });
 
   describe("toggleServiceActive()", () => {
@@ -200,7 +181,7 @@ describe("RBAC — Settings (owner-only)", () => {
         // expected: service not found
       }
 
-      expect(vi.mocked(requireRole)).toHaveBeenCalledWith("owner");
+      expect(vi.mocked(requireRole)).toHaveBeenCalledWith("admin");
     });
 
     it("blocks barber from toggling service", async () => {
@@ -224,19 +205,7 @@ describe("RBAC — Acessos actions (owner-only)", () => {
         professionalId: "prof-1",
       });
 
-      expect(vi.mocked(requireRole)).toHaveBeenCalledWith("owner");
-    });
-
-    it("blocks receptionist from creating invitation", async () => {
-      blockAll();
-
-      await expect(
-        createInvitationAction({
-          email: "new@example.com",
-          role: "barber",
-          professionalId: "prof-1",
-        }),
-      ).rejects.toThrow();
+      expect(vi.mocked(requireRole)).toHaveBeenCalledWith("admin");
     });
 
     it("blocks barber from creating invitation", async () => {
@@ -259,14 +228,9 @@ describe("RBAC — Acessos actions (owner-only)", () => {
 
       await revokeMembershipAction("mem-1");
 
-      expect(vi.mocked(requireRole)).toHaveBeenCalledWith("owner");
+      expect(vi.mocked(requireRole)).toHaveBeenCalledWith("admin");
     });
 
-    it("blocks receptionist from revoking team membership", async () => {
-      blockAll();
-
-      await expect(revokeMembershipAction("mem-1")).rejects.toThrow();
-    });
   });
 
   describe("revokeInvitationAction()", () => {
@@ -276,14 +240,9 @@ describe("RBAC — Acessos actions (owner-only)", () => {
 
       await revokeInvitationAction("inv-1");
 
-      expect(vi.mocked(requireRole)).toHaveBeenCalledWith("owner");
+      expect(vi.mocked(requireRole)).toHaveBeenCalledWith("admin");
     });
 
-    it("blocks receptionist from revoking invitation", async () => {
-      blockAll();
-
-      await expect(revokeInvitationAction("inv-1")).rejects.toThrow();
-    });
   });
 
   describe("resendInvitationAction()", () => {
@@ -293,7 +252,7 @@ describe("RBAC — Acessos actions (owner-only)", () => {
 
       await resendInvitationAction("inv-1");
 
-      expect(vi.mocked(requireRole)).toHaveBeenCalledWith("owner");
+      expect(vi.mocked(requireRole)).toHaveBeenCalledWith("admin");
     });
 
     it("blocks barber from resending invitation", async () => {
@@ -309,15 +268,8 @@ describe("RBAC — Acessos actions (owner-only)", () => {
 
       await getAcessosData();
 
-      expect(vi.mocked(requireRole)).toHaveBeenCalledWith("owner");
+      expect(vi.mocked(requireRole)).toHaveBeenCalledWith("admin");
     });
 
-    it("blocks receptionist from reading team data", async () => {
-      blockAll();
-
-      await expect(getAcessosData()).rejects.toThrow();
-
-      expect(vi.mocked(db.membership.findMany)).not.toHaveBeenCalled();
-    });
   });
 });

@@ -12,7 +12,7 @@
  *   Multi-tenant: all management mutations scope to membership.barbershopId.
  *
  *   RBAC: acceptInvitationAction is a public endpoint (no requireRole).
- *         All management actions require requireRole("owner").
+ *         All management actions require requireRole("admin").
  *
  * Failure criteria:
  * - Add id lookup to acceptInvitationAction → S-1 reintroduced
@@ -88,7 +88,7 @@ const TOKEN = "secure-token-uuid";
 // ── Helpers ────────────────────────────────────────────────────────────────────
 
 function ownerCtx() {
-  return makeMembershipContext({ barbershopId: SHOP_A, role: MemberRole.owner });
+  return makeMembershipContext({ barbershopId: SHOP_A, role: MemberRole.admin });
 }
 
 function makePendingInvitation(overrides: Record<string, unknown> = {}) {
