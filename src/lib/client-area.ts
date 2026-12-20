@@ -95,7 +95,7 @@ export async function getClientAreaContext(
   if (clients.length === 0) return null;
 
   const client =
-    (slugParam && clients.find((c) => c.barbershop.slug === slugParam)) ?? clients[0];
+  (slugParam ? clients.find((c) => c.barbershop.slug === slugParam) : undefined) ?? clients[0];
 
   const now = new Date();
 
